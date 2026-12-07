@@ -24,6 +24,9 @@ THE SOFTWARE.
 
 package com.goldenankh.domain.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class ItemPosition(
     val startX: Float,
     val endX: Float

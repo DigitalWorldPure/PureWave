@@ -28,6 +28,7 @@ import android.content.Context
 import androidx.room.Room
 import com.goldenankh.data.dao.CurveDao
 import com.goldenankh.data.dao.SampleDao
+import com.goldenankh.data.dao.TracksDao
 import com.goldenankh.data.database.AppDatabase
 import dagger.Module
 import dagger.Provides
@@ -51,6 +52,12 @@ object DatabaseModule {
             "app.db"
         ).build()
     }
+
+    @Provides
+    @Singleton
+    fun provideTracksDao(
+        database: AppDatabase
+    ): TracksDao = database.tracksDao()
 
     @Provides
     fun provideCurveDao(

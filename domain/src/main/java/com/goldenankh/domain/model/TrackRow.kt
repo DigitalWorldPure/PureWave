@@ -24,6 +24,9 @@ THE SOFTWARE.
 
 package com.goldenankh.domain.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class TrackRow(
     val id: String,
     val items: List<TracksItem>,

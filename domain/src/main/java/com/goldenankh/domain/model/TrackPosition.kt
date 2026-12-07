@@ -24,6 +24,9 @@ THE SOFTWARE.
 
 package com.goldenankh.domain.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class TrackPosition(
     val top: Int,
     val bottom: Int,

@@ -24,6 +24,9 @@ THE SOFTWARE.
 
 package com.goldenankh.domain.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class TracksData(
     val tracks: List<TrackRow>,
     val positions: Map<String, TrackPosition>,

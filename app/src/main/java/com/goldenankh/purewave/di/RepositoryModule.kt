@@ -26,8 +26,10 @@ package com.goldenankh.purewave.di
 
 import com.goldenankh.data.repository.CurveRepositoryImpl
 import com.goldenankh.data.repository.SampleRepositoryImpl
+import com.goldenankh.data.repository.TracksRepositoryImpl
 import com.goldenankh.domain.repository.CurveRepository
 import com.goldenankh.domain.repository.SampleRepository
+import com.goldenankh.domain.repository.TracksRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -45,4 +47,9 @@ abstract class RepositoryModule {
     abstract fun bindSampleRepository(
         implementation: SampleRepositoryImpl
     ): SampleRepository
+
+    @Binds
+    abstract fun bindTTracksRepository(
+        implementation: TracksRepositoryImpl
+    ): TracksRepository
 }

@@ -44,13 +44,11 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -59,34 +57,30 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.goldenankh.purewave.R
 import com.goldenankh.purewave.ui.components.animatedLogo.AnimatedLogo
 import com.goldenankh.purewave.ui.components.animatedwave.AnimatedWave
 import com.goldenankh.purewave.ui.components.crystal.Crystal
 import com.goldenankh.purewave.ui.theme.PureWaveTheme
-import com.goldenankh.purewave.ui.tools.saver
+import com.goldenankh.purewave.viewmodel.samples.SampleViewModel
+import com.goldenankh.purewave.viewmodel.splash.SplashScreenViewModel
+import com.goldenankh.purewave.viewmodel.splash.SplashScreenViewModelImpl
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun SplashScreen(
     onFinished: () -> Unit,
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
+    viewModel: SplashScreenViewModel = hiltViewModel<SplashScreenViewModelImpl>()
 ) {
-    var currentValue by rememberSaveable { mutableIntStateOf(0) }
-    var isPlaying by rememberSaveable { mutableStateOf(false) }
-    var isPlayingCompleted by rememberSaveable { mutableStateOf(false) }
-
-    var mPlayer: MediaPlayer? = null
-
-    val offsetX = rememberSaveable(saver = saver) {
-        Animatable(-1000f)
-    }
-
-    val animatedScale = rememberSaveable(saver = saver) {
-        Animatable(1f)
-    }
+    val prepareCompletedState = viewModel.prepareCompletedState.collectAsState()
+    val offsetX = remember { Animatable(-1000f) }
+    val animatedScale = remember { Animatable(1f) }
+    val animationCompleted = rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
 
     val logoWeightPadding = when (windowSizeClass.widthSizeClass) {
@@ -95,34 +89,18 @@ fun SplashScreen(
         else -> 0.05f
     }
 
-    DisposableEffect(Unit) {
-        onDispose {
-            isPlaying = mPlayer?.isPlaying == true
-            currentValue = mPlayer?.currentPosition ?: 0
-            mPlayer?.release()
-        }
-    }
-
     LaunchedEffect(Unit) {
+        viewModel.prepareData()
         // Play sound
         val mediaPlayer = MediaPlayer.create(
             context,
             R.raw.crystal_sound
         )
-        mPlayer = mediaPlayer
 
-        if (!isPlayingCompleted) {
-            if (isPlaying) {
-                mediaPlayer.seekTo(currentValue)
-            }
-            mediaPlayer.start()
+        mediaPlayer.start()
 
-            mediaPlayer.currentPosition
-
-            mediaPlayer.setOnCompletionListener {
-                it.release()
-                isPlayingCompleted = true
-            }
+        mediaPlayer.setOnCompletionListener {
+            it.release()
         }
 
         //Animating the movement of the label from the invisible area on the left side of the screen
@@ -152,6 +130,10 @@ fun SplashScreen(
         )
 
         delay(120.milliseconds)
+        animationCompleted.value = true
+    }
+
+    if (prepareCompletedState.value && animationCompleted.value) {
         onFinished()
     }
 
@@ -229,7 +211,11 @@ fun SplashScreenPreview() {
     PureWaveTheme {
         SplashScreen(
             {},
-            WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp))
+            WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp)),
+            object : SplashScreenViewModel {
+                override val prepareCompletedState = MutableStateFlow(false)
+                override fun prepareData() {}
+            }
         )
     }
 }

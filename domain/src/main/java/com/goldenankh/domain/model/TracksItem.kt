@@ -25,12 +25,15 @@ THE SOFTWARE.
 package com.goldenankh.domain.model
 
 import com.goldenankh.domain.model.common.RGBColor
+import kotlinx.serialization.Serializable
 
+@Serializable
 sealed interface TracksItem {
 
     val id: String
     val width: Float
 
+    @Serializable
     data class Block(
         override val id: String,
         val text: String,
@@ -38,6 +41,7 @@ sealed interface TracksItem {
         val color: RGBColor
     ) : TracksItem
 
+    @Serializable
     data class Gap(
         override val id: String,
         override val width: Float

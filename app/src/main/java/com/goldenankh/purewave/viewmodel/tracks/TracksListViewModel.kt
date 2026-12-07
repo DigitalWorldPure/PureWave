@@ -25,13 +25,18 @@ THE SOFTWARE.
 package com.goldenankh.purewave.viewmodel.tracks
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.goldenankh.domain.model.AddSelection
 import com.goldenankh.domain.model.DragSession
 import com.goldenankh.domain.model.DropTarget
 import com.goldenankh.domain.model.TrackRow
 import com.goldenankh.domain.usecases.tracks.EditTracksUseCase
+import com.goldenankh.domain.usecases.tracks.LoadTracksUseCase
+import com.goldenankh.domain.usecases.tracks.SaveTracksUseCase
+import com.goldenankh.purewave.viewmodel.tracks.initialTracksData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -43,12 +48,23 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class TracksListViewModel @Inject constructor(
-    private val editTracksUseCase: EditTracksUseCase
+    private val editTracksUseCase: EditTracksUseCase,
+    private val loadTracksUseCase: LoadTracksUseCase,
+    private val saveTracksUseCase: SaveTracksUseCase
 ) : ViewModel() {
-    val tracksDataState = MutableStateFlow(initialTracksData.let(::updateTrackData))
+    val tracksDataState = MutableStateFlow(updateTrackData(listOf()))
+
+    val loadingState = MutableStateFlow(true)
     val moveBlockDragSessionState = MutableStateFlow<DragSession?>(null)
     val moveBlockDropTargetState = MutableStateFlow<DropTarget?>(null)
     val addSelectionState = MutableStateFlow<AddSelection?>(null)
+
+    init {
+        viewModelScope.launch {
+            tracksDataState.value = loadTracksUseCase() ?: initialTracksData.let(::updateTrackData)
+            loadingState.value = false
+        }
+    }
 
     /**
      * Updates tracks after editing (add, move or remove blocks)
@@ -58,6 +74,7 @@ class TracksListViewModel @Inject constructor(
      */
     fun updateTracks(newTracks: List<TrackRow>) {
         tracksDataState.value = newTracks.let (::updateTrackData)
+        saveTracksData()
     }
 
     /**
@@ -291,4 +308,8 @@ class TracksListViewModel @Inject constructor(
      */
     private fun updateTrackData(newTracks: List<TrackRow>) =
         editTracksUseCase.calculateTracksData(newTracks)
+
+    private fun saveTracksData() {
+        viewModelScope.launch { saveTracksUseCase(tracksDataState.value) }
+    }
 }

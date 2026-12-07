@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.layout.LazyLayoutPrefetchState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -871,54 +872,62 @@ fun LazyTracksDemo() {
     val moveBlockDragSessionState = tracksViewModel.moveBlockDragSessionState.collectAsState()
     val moveBlockDropTargetState = tracksViewModel.moveBlockDropTargetState.collectAsState()
     val addSelectionState = tracksViewModel.addSelectionState.collectAsState()
+    val loadingState = tracksViewModel.loadingState.collectAsState()
     val state = rememberLazyTracksState()
 
-    LazyTracks(
-        tracksData = tracksData.value,
-        moveBlockDragSession = moveBlockDragSessionState,
-        moveBlockDropTarget = moveBlockDropTargetState,
-        addSelectionState = addSelectionState,
-        addBlockAt = tracksViewModel::addBlockAt,
-        removeBlockAt = tracksViewModel::removeBlockAt,
-        moveBlock = tracksViewModel::moveBlock,
-        onStartDrag = tracksViewModel::onStartDragBlock,
-        updateDragAndDropBlock = tracksViewModel::updateDragAndDropBlock,
-        updateDragSessionPosition = tracksViewModel::updateDragBlockSessionPosition,
-        onEndDragBlock = tracksViewModel::onEndDragBlock,
-        startAddItemsBySelection = tracksViewModel::startAddItemsBySelection,
-        updateAddSelectionArea = tracksViewModel::updateAddSelectionArea,
-        updateAddSelectionCurrent = tracksViewModel::updateAddSelectionCurrent,
-        addBlocksInSelection = tracksViewModel::addBlocksInSelection,
-        clearAddSelection = tracksViewModel::clearAddSelection,
-        state = state,
-        modifier = Modifier.fillMaxSize(),
-        dpPerSecond = 20.dp,
-        timeDivisionSeconds = 5,
-        trackWidth = 100.dp,
-        playbackSpeed = 300.dp,
-        newBlockWidth = 150.dp,
-        rowHeight = 72.dp,
-        timeScaleHeight = 56.dp,
-        trackHeaderBackgroundColor = PureWaveTheme.additionalColors.trackHeaderBackgroundColor,
-        trackHeaderBorderColor = PureWaveTheme.additionalColors.trackHeaderBorderColor,
-        trackTextColor = PureWaveTheme.colorScheme.onBackground,
-        separatorColor = PureWaveTheme.additionalColors.scaleBorderColor,
-        separatorWidth = 1.dp,
-        playbackIndicatorColor = PureWaveTheme.additionalColors.playbackIndicatorColor,
-        playbackDotColor = PureWaveTheme.additionalColors.playbackDotColor,
-        backgroundColor = PureWaveTheme.colorScheme.background,
-        dropIndicatorColor = PureWaveTheme.additionalColors.dropIndicatorColor,
-        dropIndicatorBorderColor = PureWaveTheme.additionalColors.dropIndicatorBorderColor,
-        autoScrollEdge = 72.dp,
-        autoScrollSpeed = 1000.dp,
-    ) { item ->
-        when (item) {
-            is TracksItem.Block -> {
-                Block(item)
-            }
+    if (loadingState.value) {
+        Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        }
+    }
+    else {
+        LazyTracks(
+            tracksData = tracksData.value,
+            moveBlockDragSession = moveBlockDragSessionState,
+            moveBlockDropTarget = moveBlockDropTargetState,
+            addSelectionState = addSelectionState,
+            addBlockAt = tracksViewModel::addBlockAt,
+            removeBlockAt = tracksViewModel::removeBlockAt,
+            moveBlock = tracksViewModel::moveBlock,
+            onStartDrag = tracksViewModel::onStartDragBlock,
+            updateDragAndDropBlock = tracksViewModel::updateDragAndDropBlock,
+            updateDragSessionPosition = tracksViewModel::updateDragBlockSessionPosition,
+            onEndDragBlock = tracksViewModel::onEndDragBlock,
+            startAddItemsBySelection = tracksViewModel::startAddItemsBySelection,
+            updateAddSelectionArea = tracksViewModel::updateAddSelectionArea,
+            updateAddSelectionCurrent = tracksViewModel::updateAddSelectionCurrent,
+            addBlocksInSelection = tracksViewModel::addBlocksInSelection,
+            clearAddSelection = tracksViewModel::clearAddSelection,
+            state = state,
+            modifier = Modifier.fillMaxSize(),
+            dpPerSecond = 20.dp,
+            timeDivisionSeconds = 5,
+            trackWidth = 100.dp,
+            playbackSpeed = 300.dp,
+            newBlockWidth = 150.dp,
+            rowHeight = 72.dp,
+            timeScaleHeight = 56.dp,
+            trackHeaderBackgroundColor = PureWaveTheme.additionalColors.trackHeaderBackgroundColor,
+            trackHeaderBorderColor = PureWaveTheme.additionalColors.trackHeaderBorderColor,
+            trackTextColor = PureWaveTheme.colorScheme.onBackground,
+            separatorColor = PureWaveTheme.additionalColors.scaleBorderColor,
+            separatorWidth = 1.dp,
+            playbackIndicatorColor = PureWaveTheme.additionalColors.playbackIndicatorColor,
+            playbackDotColor = PureWaveTheme.additionalColors.playbackDotColor,
+            backgroundColor = PureWaveTheme.colorScheme.background,
+            dropIndicatorColor = PureWaveTheme.additionalColors.dropIndicatorColor,
+            dropIndicatorBorderColor = PureWaveTheme.additionalColors.dropIndicatorBorderColor,
+            autoScrollEdge = 72.dp,
+            autoScrollSpeed = 1000.dp,
+        ) { item ->
+            when (item) {
+                is TracksItem.Block -> {
+                    Block(item)
+                }
 
-            is TracksItem.Gap -> {
-                Gap()
+                is TracksItem.Gap -> {
+                    Gap()
+                }
             }
         }
     }
