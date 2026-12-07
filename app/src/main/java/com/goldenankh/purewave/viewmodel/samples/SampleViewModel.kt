@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.random.Random
 
 @HiltViewModel
 class SampleViewModel @Inject constructor(
@@ -101,7 +102,8 @@ class SampleViewModel @Inject constructor(
     }
 
     fun save() {
-        val state = _uiState.value
+        // TODO: Remove random generation after adding program feature
+        val state = _uiState.value.copy(durationSeconds = Random.nextDouble(8.0, 20.0))
 
         if (state.name.isBlank()) {
             _uiState.update {

@@ -28,20 +28,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goldenankh.purewave.R
 import com.goldenankh.purewave.ui.components.list.CommonList
 import com.goldenankh.purewave.ui.components.list.CommonListItem
+import com.goldenankh.purewave.ui.components.uistate.samples.SamplesUiState
+import com.goldenankh.purewave.ui.screens.samples.preview.PreviewSamplesViewModel
+import com.goldenankh.purewave.ui.screens.samples.preview.SamplesUiPreviewParameterProvider
+import com.goldenankh.purewave.ui.theme.PureWaveTheme
 import com.goldenankh.purewave.viewmodel.samples.SamplesViewModel
+import com.goldenankh.purewave.viewmodel.samples.SamplesViewModelImpl
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 fun SamplesScreen(
     onMenuClick: () -> Unit,
     onAddClick: () -> Unit,
+    onBackClick: () -> Unit,
     onSampleClick: (Long) -> Unit,
     onEditClick: (Long) -> Unit,
-    viewModel: SamplesViewModel = hiltViewModel()
+    editMode: Boolean = true,
+    viewModel: SamplesViewModel = hiltViewModel<SamplesViewModelImpl>()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -51,7 +61,9 @@ fun SamplesScreen(
         searchQuery = state.searchQuery,
         onSearchQueryChange = viewModel::setSearchQuery,
         onMenuClick = onMenuClick,
-        onAddClick = onAddClick
+        onAddClick = onAddClick,
+        onBackClick = onBackClick,
+        editMode = editMode
     ) { sample ->
         CommonListItem(
             title = sample.name,
@@ -63,18 +75,26 @@ fun SamplesScreen(
             },
             onDeleteClick = {
                 viewModel.delete(sample.id)
-            }
+            },
+            editMode = editMode
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun SamplesScreenPreview() {
-    SamplesScreen(
-        {},
-        {},
-        { _ -> },
-        { _ -> }
-    )
+private fun SamplesScreenPreview(
+    @PreviewParameter(SamplesUiPreviewParameterProvider::class)
+    samplesUiState: SamplesUiState
+) {
+    PureWaveTheme {
+        SamplesScreen(
+            {},
+            {},
+            {},
+            { _ -> },
+            { _ -> },
+            viewModel = PreviewSamplesViewModel(samplesUiState)
+        )
+    }
 }

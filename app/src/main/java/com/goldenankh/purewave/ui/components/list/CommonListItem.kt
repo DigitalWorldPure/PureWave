@@ -52,7 +52,8 @@ fun CommonListItem(
     title: String,
     onClick: () -> Unit,
     onEditClick: () -> Unit,
-    onDeleteClick: () -> Unit
+    onDeleteClick: () -> Unit,
+    editMode: Boolean = true
 ) {
     Column(
         modifier = Modifier
@@ -73,27 +74,29 @@ fun CommonListItem(
 
             Text(
                 text = title,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).padding(vertical = 8.dp),
                 style = MaterialTheme.typography.headlineSmall
             )
 
-            IconButton(
-                onClick = onEditClick
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = stringResource(R.string.edit_action),
-                    tint = Color(0xFF001B7A)
-                )
-            }
+            if (editMode) {
+                IconButton(
+                    onClick = onEditClick
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = stringResource(R.string.edit_action),
+                        tint = Color(0xFF001B7A)
+                    )
+                }
 
-            IconButton(
-                onClick = onDeleteClick
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_minus),
-                    contentDescription = stringResource(R.string.delete_action)
-                )
+                IconButton(
+                    onClick = onDeleteClick
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_minus),
+                        contentDescription = stringResource(R.string.delete_action)
+                    )
+                }
             }
         }
 

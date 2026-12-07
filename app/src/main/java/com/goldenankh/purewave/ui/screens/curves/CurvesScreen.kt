@@ -52,6 +52,7 @@ fun CurvesScreen(
         onSearchQueryChange = viewModel::setSearchQuery,
         onMenuClick = onMenuClick,
         onAddClick = onAddClick,
+        onBackClick = {}
     ) { curve ->
 
         CommonListItem(

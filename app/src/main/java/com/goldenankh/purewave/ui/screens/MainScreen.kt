@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -52,6 +53,7 @@ import com.goldenankh.purewave.ui.routing.Routes.CURVE_EDITOR
 import com.goldenankh.purewave.ui.routing.Routes.SAMPLE
 import com.goldenankh.purewave.ui.routing.Routes.SAMPLES
 import com.goldenankh.purewave.ui.routing.Routes.SAMPLE_EDIT_PROGRAM
+import com.goldenankh.purewave.ui.routing.Routes.SELECT_SAMPLES
 import com.goldenankh.purewave.ui.routing.Routes.SETTINGS
 import com.goldenankh.purewave.ui.routing.Routes.SPLASH
 import com.goldenankh.purewave.ui.routing.Routes.TRACKS
@@ -63,11 +65,14 @@ import com.goldenankh.purewave.ui.screens.samples.SampleEditProgramScreen
 import com.goldenankh.purewave.ui.screens.samples.SampleScreen
 import com.goldenankh.purewave.ui.screens.samples.SamplesScreen
 import com.goldenankh.purewave.ui.screens.samples.SamplesTabletScreen
+import com.goldenankh.purewave.viewmodel.main.MainViewModel
+import com.goldenankh.purewave.viewmodel.main.MainViewModelImpl
 import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen(
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
+    viewModel: MainViewModel = hiltViewModel<MainViewModelImpl>()
 ) {
     val navController = rememberNavController()
 
@@ -86,7 +91,6 @@ fun MainScreen(
 
     val selectedCurveIdState = rememberSaveable { mutableStateOf<Long?>(null) }
     val editCurveModeState = rememberSaveable { mutableStateOf(false) }
-
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -129,12 +133,28 @@ fun MainScreen(
 
             composable(TRACKS) {
                 TracksScreen(
+                    onSelectSample = {
+                        navController.navigate(SELECT_SAMPLES)
+                    },
                     onMenuClick = openMenuAction
                 )
             }
 
-
-
+            composable(SELECT_SAMPLES) {
+                SamplesScreen(
+                    onMenuClick = {},
+                    onAddClick = {},
+                    onSampleClick = { id ->
+                        viewModel.setSelectedSampleUseCase(id)
+                        navController.popBackStack()
+                    },
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onEditClick = {},
+                    editMode = false
+                )
+            }
 
             composable(CURVES) {
                 if (isTablet) {
@@ -153,6 +173,7 @@ fun MainScreen(
                     CurvesScreen(
                         onMenuClick = openMenuAction,
                         onAddClick = {
+                            editCurveModeState.value = true
                             navController.navigate("${CURVE}?id=-1")
                         },
                         onCurveClick = { id ->
@@ -195,6 +216,7 @@ fun MainScreen(
                         onMenuClick = openMenuAction,
                         windowSizeClass = windowSizeClass,
                         onEditCurve = { id ->
+                            editCurveModeState.value = true
                             navController.navigate(
                                 "${CURVE_EDITOR}?id=$id"
                             )
@@ -219,6 +241,7 @@ fun MainScreen(
                     CurvesScreen(
                         onMenuClick = openMenuAction,
                         onAddClick = {
+                            editCurveModeState.value = true
                             navController.navigate("${CURVE}?id=-1")
                         },
                         onCurveClick = { id ->
@@ -251,6 +274,7 @@ fun MainScreen(
                         onMenuClick = openMenuAction,
                         windowSizeClass = windowSizeClass,
                         onEditCurve = { id ->
+                            editCurveModeState.value = true
                             navController.navigate(
                                 "${CURVE_EDITOR}?id=$id"
                             )
@@ -276,6 +300,7 @@ fun MainScreen(
                     SamplesScreen(
                         onMenuClick = openMenuAction,
                         onAddClick = {
+                            editSampleModeState.value = true
                             navController.navigate(
                                 "${SAMPLE}?id=-1"
                             )
@@ -285,7 +310,9 @@ fun MainScreen(
                                 "${SAMPLE}?id=$id"
                             )
                         },
+                        onBackClick = {},
                         onEditClick = { id ->
+                            editSampleModeState.value = true
                             navController.navigate(
                                 "${SAMPLE}?id=$id"
                             )
@@ -342,16 +369,19 @@ fun MainScreen(
                     SamplesScreen(
                         onMenuClick = openMenuAction,
                         onAddClick = {
+                            editSampleModeState.value = true
                             navController.navigate(
                                 "${SAMPLE}?id=-1"
                             )
                         },
+                        onBackClick = {},
                         onSampleClick = { id ->
                             navController.navigate(
                                 "${SAMPLE}?id=$id"
                             )
                         },
                         onEditClick = { id ->
+                            editSampleModeState.value = true
                             navController.navigate(
                                 "${SAMPLE}?id=$id"
                             )

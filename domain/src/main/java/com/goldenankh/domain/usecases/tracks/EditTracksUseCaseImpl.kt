@@ -26,6 +26,7 @@ package com.goldenankh.domain.usecases.tracks
 
 import com.goldenankh.domain.config.TracksSettings
 import com.goldenankh.domain.extensions.totalWidth
+import com.goldenankh.domain.helpers.DefaultValues
 import com.goldenankh.domain.helpers.TrackItemIdGenerator
 import com.goldenankh.domain.model.AddSelection
 import com.goldenankh.domain.model.DragSession
@@ -36,7 +37,7 @@ import com.goldenankh.domain.model.TracksData
 import com.goldenankh.domain.model.TrackPosition
 import com.goldenankh.domain.model.TrackRow
 import com.goldenankh.domain.model.TracksItem
-import com.goldenankh.domain.model.common.RGBColor
+import com.goldenankh.domain.model.sample.Sample
 import javax.inject.Inject
 
 class EditTracksUseCaseImpl @Inject constructor(
@@ -150,13 +151,14 @@ class EditTracksUseCaseImpl @Inject constructor(
     }
 
     override fun addBlockAt(
+        sampleToAdd: Sample,
         tracksData: TracksData,
         positionX: Float,
         positionY: Float,
         scrollX: Float,
-        scrollY: Float,
-        blockWidth: Float
+        scrollY: Float
     ): List<TrackRow>? {
+        val blockWidth = sampleToAdd.durationSeconds.toFloat() * DefaultValues.DP_PER_SECOND
         val contentX = positionX + scrollX
         val contentY = positionY + scrollY
 
@@ -199,9 +201,9 @@ class EditTracksUseCaseImpl @Inject constructor(
                     TracksItem.Block(
                         id =
                             "block-${System.nanoTime()}",
-                        text = "New block",
+                        text = sampleToAdd.name,
                         width = blockWidth,
-                        color = RGBColor(103, 80, 164)
+                        color = sampleToAdd.color
                     )
 
                 val newItems = sourceTrack.items.toMutableList()
@@ -230,12 +232,13 @@ class EditTracksUseCaseImpl @Inject constructor(
 
 
     override fun addBlocksInSelection(
+        sampleToAdd: Sample,
         tracks: List<TrackRow>,
         rowIndex: Int,
         startX: Float,
         endX: Float,
-        blockWidth: Float
     ): List<TrackRow> {
+        val blockWidth = sampleToAdd.durationSeconds.toFloat() * DefaultValues.DP_PER_SECOND
 
         if (
             rowIndex !in tracks.indices ||
@@ -389,9 +392,9 @@ class EditTracksUseCaseImpl @Inject constructor(
                 TracksItem.Block(
                     id =
                         "block-${System.nanoTime()}-$index",
-                    text = "New block",
+                    text = sampleToAdd.name,
                     width = blockWidth,
-                    color = RGBColor(103, 80, 164)
+                    color = sampleToAdd.color
                 )
 
 

@@ -30,13 +30,18 @@ import com.goldenankh.domain.model.DropTarget
 import com.goldenankh.domain.model.TrackRow
 import com.goldenankh.domain.model.TracksData
 import com.goldenankh.domain.model.TracksItem
+import com.goldenankh.domain.model.sample.Sample
 
 interface EditTracksUseCase {
     fun calculateTracksData(tracks: List<TrackRow>): TracksData
-    fun addBlockAt(tracksData: TracksData, positionX: Float, positionY: Float,
-                   scrollX: Float, scrollY: Float, blockWidth: Float): List<TrackRow>?
-    fun addBlocksInSelection(tracks: List<TrackRow>, rowIndex: Int, startX: Float,
-                             endX: Float, blockWidth: Float): List<TrackRow>
+    fun addBlockAt(
+        sampleToAdd: Sample, tracksData: TracksData, positionX: Float,
+        positionY: Float, scrollX: Float, scrollY: Float
+    ): List<TrackRow>?
+    fun addBlocksInSelection(
+        sampleToAdd: Sample, tracks: List<TrackRow>, rowIndex: Int,
+        startX: Float, endX: Float
+    ): List<TrackRow>
     fun removeBlockAt(tracksData: TracksData, positionX: Float, positionY: Float,
                       scrollX: Float, scrollY: Float): List<TrackRow>?
     fun moveBlock(tracks: List<TrackRow>, blockId: String, sourceRowIndex: Int, targetRowIndex: Int,

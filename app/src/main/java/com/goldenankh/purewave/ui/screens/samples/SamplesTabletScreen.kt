@@ -58,7 +58,7 @@ import com.goldenankh.purewave.ui.routing.Routes.CONFIRM_REMOVE
 import com.goldenankh.purewave.ui.routing.Routes.EMPTY
 import com.goldenankh.purewave.ui.routing.Routes.SAMPLE
 import com.goldenankh.purewave.ui.routing.Routes.SAMPLE_EDIT_PROGRAM
-import com.goldenankh.purewave.viewmodel.samples.SamplesViewModel
+import com.goldenankh.purewave.viewmodel.samples.SamplesViewModelImpl
 
 @Composable
 fun SamplesTabletScreen(
@@ -68,7 +68,7 @@ fun SamplesTabletScreen(
     windowSizeClass: WindowSizeClass,
     onInitialDetailBack: (() -> Unit)? = null,
     onMenuClick: () -> Unit = {},
-    viewModel: SamplesViewModel = hiltViewModel(),
+    viewModel: SamplesViewModelImpl = hiltViewModel(),
 ) {
     val navController = rememberNavController()
 
@@ -94,6 +94,7 @@ fun SamplesTabletScreen(
                     editMode.value = true
                     programMode = false
                 },
+                onBackClick = {},
                 modifier = Modifier.fillMaxSize()
             ) { sample ->
                 CommonListItem(

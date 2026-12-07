@@ -30,16 +30,19 @@ import androidx.room.TypeConverters
 import com.goldenankh.data.converters.RGBColorConverter
 import com.goldenankh.data.dao.CurveDao
 import com.goldenankh.data.dao.SampleDao
+import com.goldenankh.data.dao.SelectedSampleDao
 import com.goldenankh.data.dao.TracksDao
 import com.goldenankh.data.entity.CurveEntity
 import com.goldenankh.data.entity.SampleEntity
+import com.goldenankh.data.entity.SelectedSampleEntity
 import com.goldenankh.data.entity.TracksEntity
 
 @Database(
     entities = [
         CurveEntity::class,
         SampleEntity::class,
-        TracksEntity::class
+        TracksEntity::class,
+        SelectedSampleEntity::class
     ],
     version = 1,
     exportSchema = false
@@ -50,4 +53,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun tracksDao(): TracksDao
     abstract fun curveDao(): CurveDao
     abstract fun sampleDao(): SampleDao
+
+    abstract fun selectedSampleDao(): SelectedSampleDao
 }

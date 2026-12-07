@@ -51,7 +51,9 @@ fun <T> CommonList(
     onSearchQueryChange: (String) -> Unit,
     onMenuClick: () -> Unit,
     onAddClick: () -> Unit,
-    itemContent: @Composable LazyItemScope.(T) -> Unit,
+    onBackClick: () -> Unit,
+    editMode: Boolean = true,
+    itemContent: @Composable LazyItemScope.(T) -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
@@ -67,7 +69,9 @@ fun <T> CommonList(
                 onSearchQueryChange = onSearchQueryChange,
                 onMenuClick = onMenuClick,
                 onAddClick = onAddClick,
-                scrollBehavior = scrollBehavior
+                onBackClick = onBackClick,
+                scrollBehavior = scrollBehavior,
+                editMode = editMode
             )
         }
     ) { paddingValues ->

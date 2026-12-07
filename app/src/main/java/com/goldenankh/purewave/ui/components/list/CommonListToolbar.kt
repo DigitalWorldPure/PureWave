@@ -30,7 +30,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -53,8 +55,10 @@ fun CommonListToolbar(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onMenuClick: () -> Unit,
+    onBackClick: () -> Unit,
     onAddClick: () -> Unit,
-    scrollBehavior: TopAppBarScrollBehavior
+    scrollBehavior: TopAppBarScrollBehavior,
+    editMode: Boolean = true,
 ) {
     TopAppBar(
         title = {
@@ -76,23 +80,37 @@ fun CommonListToolbar(
             }
         },
         navigationIcon = {
-            IconButton(
-                onClick = onMenuClick
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Menu,
-                    contentDescription = stringResource(R.string.menu)
-                )
+            if (editMode) {
+                IconButton(
+                    onClick = onMenuClick
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Menu,
+                        contentDescription = stringResource(R.string.menu)
+                    )
+                }
+            }
+            else {
+                IconButton(
+                    onClick = onBackClick
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Default.ArrowBack,
+                        contentDescription = stringResource(R.string.back)
+                    )
+                }
             }
         },
         actions = {
-            IconButton(
-                onClick = onAddClick
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_plus),
-                    contentDescription = stringResource(R.string.add_action),
-                )
+            if (editMode) {
+                IconButton(
+                    onClick = onAddClick
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_plus),
+                        contentDescription = stringResource(R.string.add_action),
+                    )
+                }
             }
         },
         scrollBehavior = scrollBehavior

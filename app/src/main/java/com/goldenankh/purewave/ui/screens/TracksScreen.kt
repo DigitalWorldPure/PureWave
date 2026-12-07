@@ -42,6 +42,7 @@ import com.goldenankh.purewave.ui.components.tracklist.LazyTracksDemo
 
 @Composable
 fun TracksScreen(
+    onSelectSample: () -> Unit,
     onMenuClick: () -> Unit = {}
 ) {
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -50,7 +51,7 @@ fun TracksScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            LazyTracksDemo()
+            LazyTracksDemo(onSelectSample)
 
             // Menu button over the scale
             IconButton(
@@ -76,5 +77,5 @@ fun TracksScreen(
 @Preview(showBackground = true)
 @Composable
 fun TracksScreenPreview() {
-    TracksScreen()
+    TracksScreen(onSelectSample = {})
 }

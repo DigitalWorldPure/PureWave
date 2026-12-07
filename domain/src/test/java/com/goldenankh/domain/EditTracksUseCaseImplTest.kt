@@ -33,6 +33,7 @@ import com.goldenankh.domain.model.TrackRow
 import com.goldenankh.domain.model.TracksData
 import com.goldenankh.domain.model.TracksItem
 import com.goldenankh.domain.model.common.RGBColor
+import com.goldenankh.domain.model.sample.Sample
 import com.goldenankh.domain.usecases.tracks.EditTracksUseCase
 import com.goldenankh.domain.usecases.tracks.EditTracksUseCaseImpl
 import io.mockk.every
@@ -437,13 +438,22 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            1.0
+        )
+
         val result = useCase.addBlockAt(
+            sampleToAdd = sampleToAdd,
             tracksData = data,
             positionX = 10f,
             positionY = 1000f,
             scrollX = 0f,
-            scrollY = 0f,
-            blockWidth = 20f
+            scrollY = 0f
         )
 
         assertNull(result)
@@ -459,13 +469,22 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            1.0
+        )
+
         val result = useCase.addBlockAt(
+            sampleToAdd = sampleToAdd,
             tracksData = data,
             positionX = 20f,
             positionY = 10f,
             scrollX = 0f,
-            scrollY = 0f,
-            blockWidth = 20f
+            scrollY = 0f
         )
 
         assertNull(result)
@@ -480,13 +499,22 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "New block",
+            null,
+            RGBColor(103, 80, 164),
+            null,
+            1.0
+        )
+
         val result = useCase.addBlockAt(
+            sampleToAdd = sampleToAdd,
             tracksData = data,
             positionX = 30f,
             positionY = 10f,
             scrollX = 0f,
-            scrollY = 0f,
-            blockWidth = 20f
+            scrollY = 0f
         )
 
         assertNotNull(result)
@@ -521,13 +549,22 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            1.0
+        )
+
         val result = useCase.addBlockAt(
+            sampleToAdd = sampleToAdd,
             tracksData = data,
             positionX = 5f,
             positionY = 10f,
             scrollX = 0f,
-            scrollY = 0f,
-            blockWidth = 20f
+            scrollY = 0f
         )
 
         assertNull(result)
@@ -542,13 +579,22 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            2.5
+        )
+
         val result = useCase.addBlockAt(
+            sampleToAdd = sampleToAdd,
             tracksData = data,
             positionX = 0f,
             positionY = 10f,
             scrollX = 0f,
-            scrollY = 0f,
-            blockWidth = 50f
+            scrollY = 0f
         )
 
         assertNotNull(result)
@@ -573,12 +619,21 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            0.5
+        )
+
         val result = useCase.addBlocksInSelection(
+            sampleToAdd = sampleToAdd,
             tracks = tracks,
             rowIndex = 1,
             startX = 0f,
-            endX = 50f,
-            blockWidth = 10f
+            endX = 50f
         )
 
         assertSame(tracks, result)
@@ -593,12 +648,21 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            0.0
+        )
+
         val result = useCase.addBlocksInSelection(
+            sampleToAdd = sampleToAdd,
             tracks = tracks,
             rowIndex = 0,
             startX = 0f,
-            endX = 50f,
-            blockWidth = 0f
+            endX = 50f
         )
 
         assertSame(tracks, result)
@@ -613,12 +677,21 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            0.5
+        )
+
         val result = useCase.addBlocksInSelection(
+            sampleToAdd = sampleToAdd,
             tracks = tracks,
             rowIndex = 0,
             startX = 20f,
-            endX = 20f,
-            blockWidth = 10f
+            endX = 20f
         )
 
         assertSame(tracks, result)
@@ -633,12 +706,21 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            1.0
+        )
+
         val result = useCase.addBlocksInSelection(
+            sampleToAdd = sampleToAdd,
             tracks = tracks,
             rowIndex = 0,
             startX = 10f,
-            endX = 70f,
-            blockWidth = 20f
+            endX = 70f
         )
 
         assertEquals(1, result.size)
@@ -669,12 +751,21 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            1.0
+        )
+
         val result = useCase.addBlocksInSelection(
+            sampleToAdd = sampleToAdd,
             tracks = tracks,
             rowIndex = 0,
             startX = 70f,
-            endX = 10f,
-            blockWidth = 20f
+            endX = 10f
         )
 
         val items = result[0].items
@@ -699,12 +790,21 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            0.5
+        )
+
         val result = useCase.addBlocksInSelection(
+            sampleToAdd = sampleToAdd,
             tracks = tracks,
             rowIndex = 0,
             startX = 0f,
-            endX = 100f,
-            blockWidth = 10f
+            endX = 100f
         )
 
         val items = result[0].items
@@ -727,12 +827,21 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            0.5
+        )
+
         val result = useCase.addBlocksInSelection(
+            sampleToAdd = sampleToAdd,
             tracks = tracks,
             rowIndex = 0,
             startX = 30f,
-            endX = 70f,
-            blockWidth = 10f
+            endX = 70f
         )
 
         assertSame(tracks, result)
@@ -747,12 +856,21 @@ class EditTracksUseCaseImplTest {
             )
         )
 
+        val sampleToAdd = Sample(
+            0L,
+            "test",
+            null,
+            RGBColor(0,0,0),
+            null,
+            1.0
+        )
+
         val result = useCase.addBlocksInSelection(
+            sampleToAdd = sampleToAdd,
             tracks = tracks,
             rowIndex = 0,
             startX = 0f,
-            endX = 15f,
-            blockWidth = 20f
+            endX = 15f
         )
 
         assertSame(tracks, result)

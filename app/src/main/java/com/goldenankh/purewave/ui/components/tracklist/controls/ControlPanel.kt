@@ -26,6 +26,8 @@ package com.goldenankh.purewave.ui.components.tracklist.controls
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,11 +36,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.goldenankh.purewave.R
@@ -56,7 +62,9 @@ import com.goldenankh.purewave.ui.components.tracklist.TracksActionMode
 @Composable
 fun ControlPanel(
     mode: TracksActionMode,
+    selectedSampleName: String,
     selectedButtonColor: Color,
+    onSelectedSampleClick: () -> Unit,
     onModeChange: (TracksActionMode) -> Unit,
     onPlay: () -> Unit
 ) {
@@ -120,6 +128,21 @@ fun ControlPanel(
                     }
                 )
             }
+
+            Spacer(
+                Modifier.width(8.dp)
+            )
+
+            Box(modifier = Modifier
+                .background(Color.White, RoundedCornerShape(3.dp))
+                .clickable(enabled = true, onClick = onSelectedSampleClick)
+                .border(1.dp, Color.Black)
+                .fillMaxWidth()
+                .height(40.dp)
+            ) {
+                Text(modifier = Modifier.padding(horizontal = 8.dp).align(Alignment.Center), text = selectedSampleName, minLines = 1, overflow = TextOverflow.MiddleEllipsis, softWrap = false, style = MaterialTheme.typography.bodySmall)
+            }
+
         }
     }
 }
@@ -130,6 +153,8 @@ private fun ControlPanelPreview() {
     ControlPanel(
         mode = TracksActionMode.ADD,
         onModeChange = {},
+        selectedSampleName = "Guitar Bass",
         selectedButtonColor = Color(0xFFCECECE),
+        onSelectedSampleClick = {},
         onPlay = {})
 }

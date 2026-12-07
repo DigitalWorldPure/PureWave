@@ -93,6 +93,7 @@ fun CurvesTabletScreen(
                     selectedId.value = null
                     editMode.value = true
                 },
+                onBackClick = {},
                 modifier = Modifier.fillMaxSize()
             ) { curve ->
                 CommonListItem(

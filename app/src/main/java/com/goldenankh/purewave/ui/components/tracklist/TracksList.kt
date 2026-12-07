@@ -52,6 +52,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +70,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.goldenankh.domain.helpers.DefaultValues
 import com.goldenankh.domain.model.AddSelection
 import com.goldenankh.domain.model.DragSession
 import com.goldenankh.domain.model.DropTarget
@@ -90,6 +92,7 @@ import com.goldenankh.purewave.ui.components.tracklist.preview.TrackParametersPr
 import com.goldenankh.purewave.ui.components.tracklist.scale.PlaybackIndicatorScaleHitArea
 import com.goldenankh.purewave.ui.components.tracklist.scale.drawTracksScale
 import com.goldenankh.purewave.ui.components.tracklist.selection.drawSelectionArea
+import com.goldenankh.purewave.ui.components.uistate.selectedSample.SelectedSampleUiState
 import com.goldenankh.purewave.ui.theme.PureWaveTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -106,11 +109,12 @@ import kotlin.time.Duration.Companion.milliseconds
 fun LazyTracks(
     modifier: Modifier = Modifier,
     tracksData: TracksData,
+    selectedSample: SelectedSampleUiState?,
     moveBlockDragSession: State<DragSession?>,
     moveBlockDropTarget: State<DropTarget?>,
     addSelectionState: State<AddSelection?>,
-    addBlockAt: (Float, Float, Float, Float, Float) -> Unit,
-    addBlocksInSelection: (Float) -> Unit,
+    addBlockAt: (Float, Float, Float, Float) -> Unit,
+    addBlocksInSelection: () -> Unit,
     removeBlockAt: (Float, Float, Float, Float) -> Unit,
     moveBlock: (String, Int, Int, Int, Boolean, Float) -> Unit,
     onStartDrag: (Float, Float, Float, Float) -> Unit,
@@ -126,6 +130,7 @@ fun LazyTracks(
     updateAddSelectionArea: (positionX: Float, scrollX: Float) -> Unit,
     updateAddSelectionCurrent: (currentX: Float) -> Unit,
     clearAddSelection: () -> Unit,
+    onSelectSample: () -> Unit,
     state: LazyTracksState,
     rowHeight: Dp,
     dpPerSecond: Dp,
@@ -145,14 +150,13 @@ fun LazyTracks(
     playbackSpeed: Dp,
     autoScrollEdge: Dp,
     autoScrollSpeed: Dp,
-    newBlockWidth: Dp,
     content: @Composable (TracksItem) -> Unit,
 ) {
     val density = LocalDensity.current
 
     val scope = rememberCoroutineScope()
 
-    var editMode by remember {
+    var editMode by rememberSaveable {
         mutableStateOf(
             TracksActionMode.NONE
         )
@@ -601,8 +605,7 @@ fun LazyTracks(
                                     positionX,
                                     positionY,
                                     scrollX,
-                                    scrollY,
-                                    newBlockWidth.value,
+                                    scrollY
                                 )
                             }
                         }
@@ -665,9 +668,7 @@ fun LazyTracks(
                                 onDragEnd = {
                                     stopAddSelectionAutoScroll()
 
-                                    addBlocksInSelection(
-                                        newBlockWidth.value
-                                    )
+                                    addBlocksInSelection()
                                 },
 
                                 onDragCancel = {
@@ -841,6 +842,7 @@ fun LazyTracks(
 
             ControlPanel(
                 mode = editMode,
+                selectedSampleName = selectedSample?.name ?: "",
                 selectedButtonColor = PureWaveTheme.colorScheme.tertiaryContainer,
                 onModeChange = { newMode ->
                     if (newMode == TracksActionMode.ADD || newMode == TracksActionMode.REMOVE) {
@@ -849,9 +851,11 @@ fun LazyTracks(
                     stopAddSelectionAutoScroll()
                     clearAddSelection()
                     editMode = newMode
-                }, onPlay = {
+                },
+                onPlay = {
                     togglePlayback()
-                }
+                },
+                onSelectedSampleClick = onSelectSample
             )
         }
     }
@@ -865,7 +869,7 @@ fun LazyTracks(
 // ===================================================
 
 @Composable
-fun LazyTracksDemo() {
+fun LazyTracksDemo(onSelectSample: () -> Unit) {
     val tracksViewModel = hiltViewModel<TracksListViewModel>()
 
     val tracksData = tracksViewModel.tracksDataState.collectAsState()
@@ -873,6 +877,7 @@ fun LazyTracksDemo() {
     val moveBlockDropTargetState = tracksViewModel.moveBlockDropTargetState.collectAsState()
     val addSelectionState = tracksViewModel.addSelectionState.collectAsState()
     val loadingState = tracksViewModel.loadingState.collectAsState()
+    val selectedSampleState = tracksViewModel.selectedSampleUiState.collectAsState()
     val state = rememberLazyTracksState()
 
     if (loadingState.value) {
@@ -883,6 +888,7 @@ fun LazyTracksDemo() {
     else {
         LazyTracks(
             tracksData = tracksData.value,
+            selectedSample = selectedSampleState.value,
             moveBlockDragSession = moveBlockDragSessionState,
             moveBlockDropTarget = moveBlockDropTargetState,
             addSelectionState = addSelectionState,
@@ -898,13 +904,13 @@ fun LazyTracksDemo() {
             updateAddSelectionCurrent = tracksViewModel::updateAddSelectionCurrent,
             addBlocksInSelection = tracksViewModel::addBlocksInSelection,
             clearAddSelection = tracksViewModel::clearAddSelection,
+            onSelectSample = onSelectSample,
             state = state,
             modifier = Modifier.fillMaxSize(),
-            dpPerSecond = 20.dp,
+            dpPerSecond = DefaultValues.DP_PER_SECOND.dp,
             timeDivisionSeconds = 5,
             trackWidth = 100.dp,
             playbackSpeed = 300.dp,
-            newBlockWidth = 150.dp,
             rowHeight = 72.dp,
             timeScaleHeight = 56.dp,
             trackHeaderBackgroundColor = PureWaveTheme.additionalColors.trackHeaderBackgroundColor,
@@ -947,11 +953,12 @@ private fun LazyTracksDemoPreview(
 
         LazyTracks(
             tracksData = tracksData,
+            selectedSample = null,
             moveBlockDragSession = moveBlockDragSession,
             moveBlockDropTarget = moveBlockDropTarget,
             addSelectionState = addSelectionState,
-            addBlockAt = { _, _, _, _, _ -> },
-            addBlocksInSelection = { _ -> },
+            addBlockAt = { _, _, _, _ -> },
+            addBlocksInSelection = {},
             removeBlockAt = { _, _, _, _ -> },
             moveBlock = { _, _, _, _, _, _ -> },
             onStartDrag = { _, _, _, _ -> },
@@ -962,9 +969,10 @@ private fun LazyTracksDemoPreview(
             updateAddSelectionArea = { _, _ -> },
             updateAddSelectionCurrent = { _ -> },
             clearAddSelection = {},
+            onSelectSample = {},
             state = state,
             rowHeight = 72.dp,
-            dpPerSecond = 20.dp,
+            dpPerSecond = DefaultValues.DP_PER_SECOND.dp,
             timeDivisionSeconds = 5,
             timeScaleHeight = 56.dp,
             trackWidth = 100.dp,
@@ -981,18 +989,18 @@ private fun LazyTracksDemoPreview(
             playbackSpeed = 300.dp,
             autoScrollEdge = 72.dp,
             autoScrollSpeed = 1000.dp,
-            newBlockWidth = 150.dp
-        ) { item ->
-            when (item) {
-                is TracksItem.Block -> {
-                    Block(item)
-                }
+            content = { item ->
+                when (item) {
+                    is TracksItem.Block -> {
+                        Block(item)
+                    }
 
-                is TracksItem.Gap -> {
-                    Gap()
+                    is TracksItem.Gap -> {
+                        Gap()
+                    }
                 }
             }
-        }
+        )
     }
 }
 

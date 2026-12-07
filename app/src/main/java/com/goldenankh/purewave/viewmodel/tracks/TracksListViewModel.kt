@@ -30,12 +30,19 @@ import com.goldenankh.domain.model.AddSelection
 import com.goldenankh.domain.model.DragSession
 import com.goldenankh.domain.model.DropTarget
 import com.goldenankh.domain.model.TrackRow
+import com.goldenankh.domain.usecases.selectedSample.ObserveSelectedSampleUseCase
 import com.goldenankh.domain.usecases.tracks.EditTracksUseCase
 import com.goldenankh.domain.usecases.tracks.LoadTracksUseCase
 import com.goldenankh.domain.usecases.tracks.SaveTracksUseCase
-import com.goldenankh.purewave.viewmodel.tracks.initialTracksData
+import com.goldenankh.purewave.ui.components.uistate.selectedSample.SelectedSampleUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -50,7 +57,8 @@ import javax.inject.Inject
 class TracksListViewModel @Inject constructor(
     private val editTracksUseCase: EditTracksUseCase,
     private val loadTracksUseCase: LoadTracksUseCase,
-    private val saveTracksUseCase: SaveTracksUseCase
+    private val saveTracksUseCase: SaveTracksUseCase,
+    observeSelectedSampleUseCase: ObserveSelectedSampleUseCase
 ) : ViewModel() {
     val tracksDataState = MutableStateFlow(updateTrackData(listOf()))
 
@@ -58,6 +66,29 @@ class TracksListViewModel @Inject constructor(
     val moveBlockDragSessionState = MutableStateFlow<DragSession?>(null)
     val moveBlockDropTargetState = MutableStateFlow<DropTarget?>(null)
     val addSelectionState = MutableStateFlow<AddSelection?>(null)
+
+    private val selectedSampleState = observeSelectedSampleUseCase()
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            null
+        )
+
+    val selectedSampleUiState: StateFlow<SelectedSampleUiState?> = selectedSampleState.map { selectedSample ->
+        selectedSample?.let {
+            SelectedSampleUiState(
+                it.name,
+                it.icon,
+                it.color,
+                it.program,
+                it.durationSeconds
+            )
+        }
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        SelectedSampleUiState()
+    )
 
     init {
         viewModelScope.launch {
@@ -85,18 +116,19 @@ class TracksListViewModel @Inject constructor(
      * @param positionY Y-axis position for adding the block
      * @param scrollX Current scroll position along the X-axis
      * @param scrollY Current scroll position along the Y-axis
-     * @param blockWidth Width of the new block being added
      *
      */
     fun addBlockAt(
         positionX: Float,
         positionY: Float,
         scrollX: Float,
-        scrollY: Float,
-        blockWidth: Float
+        scrollY: Float
     ) {
-        val result = editTracksUseCase.addBlockAt(tracksDataState.value, positionX, positionY,
-            scrollX, scrollY, blockWidth)
+        val selectedSample = selectedSampleState.value ?: return
+        val result = editTracksUseCase.addBlockAt(
+            selectedSample, tracksDataState.value, positionX, positionY,
+            scrollX, scrollY
+        )
         result?.let(::updateTracks)
     }
 
@@ -105,22 +137,21 @@ class TracksListViewModel @Inject constructor(
      * if a block is encountered within the selected area,
      * filling proceeds only up to the left edge of that block
      *
-     * @param blockWidth Width of the new block being added
-     *
      */
-    fun addBlocksInSelection(
-        blockWidth: Float
-    ) {
+    fun addBlocksInSelection() {
         val selection = addSelectionState.value
         addSelectionState.value = null
 
         if (selection != null) {
+            val selectedSample = selectedSampleState.value ?: return
+
             val startX = selection.startX
             val endX = selection.currentX
             val rowIndex = selection.rowIndex
             val result = editTracksUseCase.addBlocksInSelection(
-                tracksDataState.value.tracks, rowIndex, startX,
-                endX, blockWidth
+                selectedSample, tracksDataState.value.tracks,
+                rowIndex, startX,
+                endX
             )
             result.let(::updateTracks)
         }

@@ -28,6 +28,7 @@ import android.content.Context
 import androidx.room.Room
 import com.goldenankh.data.dao.CurveDao
 import com.goldenankh.data.dao.SampleDao
+import com.goldenankh.data.dao.SelectedSampleDao
 import com.goldenankh.data.dao.TracksDao
 import com.goldenankh.data.database.AppDatabase
 import dagger.Module
@@ -68,4 +69,10 @@ object DatabaseModule {
     fun provideSampleDao(
         database: AppDatabase
     ): SampleDao = database.sampleDao()
+
+    @Provides
+    @Singleton
+    fun provideSelectedSampleDao(
+        database: AppDatabase
+    ): SelectedSampleDao = database.selectedSampleDao()
 }

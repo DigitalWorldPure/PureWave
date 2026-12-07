@@ -58,22 +58,4 @@ class SampleRepositoryImpl @Inject constructor(
     override suspend fun delete(id: Long) {
         dao.deleteById(id)
     }
-
-    private fun SampleEntity.toDomain() = Sample(
-        id = id,
-        name = name,
-        icon = SampleIcon.fromStorageValue(icon),
-        color = with(color) { RGBColor(r, g, b) },
-        program = program,
-        durationSeconds = durationSeconds
-    )
-
-    private fun Sample.toEntity() = SampleEntity(
-        id = id,
-        name = name,
-        icon = icon?.id,
-        color = with(color) { RGBColorEntity (r, g, b) },
-        program = program,
-        durationSeconds = durationSeconds
-    )
 }
