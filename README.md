@@ -21,6 +21,11 @@ Already implemented:
 
 <img width="480" height="987" alt="setandmovingplaybackcursor" src="https://github.com/user-attachments/assets/27412be3-e65c-4aeb-b7e1-c70ce61bdf2a" />
 
+In progress:
+
+1) Visual programming
+
+<img width="240" height="533" alt="edit_program" src="https://github.com/user-attachments/assets/bc0e3fdf-706b-42f5-9ed1-1635602d72af" />
 
 In development:
 1) Parameter selection when adding a sample
