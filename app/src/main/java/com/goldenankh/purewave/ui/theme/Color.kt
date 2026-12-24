@@ -44,3 +44,6 @@ val DropIndicatorBorderColor = Color(0xFF6750A4)
 
 val LogoGradientTopColor = Color(0xFF7B61FF)
 val LogoGradientBottomColor = Color(0xFFFF4D8D)
+
+val VisualProgramBackground = Color(0xFFF5F5F5)
+

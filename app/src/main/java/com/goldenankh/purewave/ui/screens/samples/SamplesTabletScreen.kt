@@ -177,8 +177,7 @@ fun SamplesTabletScreen(
                             onBack = {
                                 if (haveSample) {
                                     selectedId.value = null
-                                }
-                                else if (onInitialDetailBack != null && initiallyEditing) {
+                                } else if (onInitialDetailBack != null && initiallyEditing) {
                                     onInitialDetailBack()
                                 } else {
                                     programMode = false

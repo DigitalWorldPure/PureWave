@@ -24,47 +24,64 @@ THE SOFTWARE.
 
 package com.goldenankh.purewave.ui.screens.samples
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.goldenankh.purewave.ui.components.visualprogramming.VisualProgrammingGraph
+import com.goldenankh.purewave.ui.theme.PureWaveTheme
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SampleEditProgramScreen(
     sampleId: Long?,
     onBack: () -> Unit
 ) {
-    Column(
+    Scaffold(
         modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "Редактор программы",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Text(
-            text = if (sampleId == null) {
-                "Новый сэмпл"
-            } else {
-                "Сэмпл #$sampleId"
-            },
-            style = MaterialTheme.typography.bodyLarge
-        )
-        TextButton(onClick = onBack) {
-            Text("Назад")
+        topBar = {
+            TopAppBar(title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton({
+
+                    }) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = "Run", tint = Color(0xFF24128F), modifier = Modifier.size(30.dp))
+                    }
+                    Text(
+                        "Edit Program",
+                        fontSize = 20.sp,
+                        color = Color(0xFF222222),
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
+            })
+        },
+        content = { contentPadding ->
+            VisualProgrammingGraph(Modifier.padding(contentPadding))
         }
-    }
+    )
 }
 
 @Preview
 @Composable
 fun SampleEditProgramScreenPreview() {
-    SampleEditProgramScreen(null, {})
+    PureWaveTheme {
+        SampleEditProgramScreen(null, {})
+    }
 }

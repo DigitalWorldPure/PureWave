@@ -80,7 +80,8 @@ fun PureWaveTheme(
         dropIndicatorColor = DropIndicatorColor,
         dropIndicatorBorderColor = DropIndicatorBorderColor,
         scaleBorderColor = Color.Black,
-        drawerDividerColor = DrawerDividerColor
+        drawerDividerColor = DrawerDividerColor,
+        visualProgramBackground = VisualProgramBackground
     )
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
