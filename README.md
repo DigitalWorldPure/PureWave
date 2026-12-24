@@ -29,7 +29,7 @@ In progress:
 
 <img width="480" height="1067" alt="add_block" src="https://github.com/user-attachments/assets/29cd0831-4a1f-4031-8885-4c26abdbb761" />
 
-10.2) Linking blocks
+10.2) Linking blocks (only pins with a compatible type can be linked)
 
 <img width="480" height="1067" alt="linking_blocks" src="https://github.com/user-attachments/assets/7121d7c0-9daa-4053-9de9-701e2ad3f87e" />
 
