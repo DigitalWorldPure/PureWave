@@ -23,9 +23,24 @@ Already implemented:
 
 In progress:
 
-1) Visual programming
+10) Visual programming
 
-<img width="240" height="533" alt="edit_program" src="https://github.com/user-attachments/assets/bc0e3fdf-706b-42f5-9ed1-1635602d72af" />
+10.1) Add programming block
+
+<img width="480" height="1067" alt="add_block" src="https://github.com/user-attachments/assets/29cd0831-4a1f-4031-8885-4c26abdbb761" />
+
+10.2) Linking blocks
+
+<img width="480" height="1067" alt="linking_blocks" src="https://github.com/user-attachments/assets/7121d7c0-9daa-4053-9de9-701e2ad3f87e" />
+
+10.3) Zoom graph
+
+<img width="480" height="1067" alt="zoom" src="https://github.com/user-attachments/assets/5ef175c8-d1f8-4ebc-990b-9cf8a0c56037" />
+
+10.4) Dragging blocks
+
+<img width="480" height="1067" alt="draganddrop_block" src="https://github.com/user-attachments/assets/cf4ecaaa-c1d6-4ded-a617-b8dbb0972fcb" />
+
 
 In development:
 1) Parameter selection when adding a sample
