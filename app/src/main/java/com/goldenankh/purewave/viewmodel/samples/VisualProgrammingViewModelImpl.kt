@@ -30,6 +30,7 @@ import androidx.lifecycle.viewModelScope
 import com.goldenankh.domain.model.visualprogramming.GraphConnection
 import com.goldenankh.domain.model.visualprogramming.PortAnchor
 import com.goldenankh.domain.model.visualprogramming.PortDirection
+import com.goldenankh.domain.model.visualprogramming.factory.BlockCatalog
 import com.goldenankh.domain.model.visualprogramming.factory.BlockFactory
 import com.goldenankh.domain.usecases.visualprogramming.SearchBlockUseCase
 import com.goldenankh.purewave.ui.components.uistate.samples.VisualProgrammingUiState
@@ -46,10 +47,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class VisualProgrammingViewModelImpl @Inject constructor(
-    private val searchBlockUseCase: SearchBlockUseCase
+    private val searchBlockUseCase: SearchBlockUseCase,
+    catalog: BlockCatalog
 ) : ViewModel(), VisualProgrammingViewModel {
 
-    private val _uiState = MutableStateFlow(VisualProgrammingUiState())
+    private val _uiState = MutableStateFlow(VisualProgrammingUiState(
+        blocks = listOf(catalog.initialOutput.create(OUTPUT_BLOCK_ID, INITIAL_OUTPUT_LOCATION_X, INITIAL_OUTPUT_LOCATION_Y)))
+    )
     private val searchFlow = MutableStateFlow("")
     override val uiState = _uiState.asStateFlow()
 
@@ -165,6 +169,9 @@ class VisualProgrammingViewModelImpl @Inject constructor(
     }
 
     private companion object {
+        const val INITIAL_OUTPUT_LOCATION_X = 90f
+        const val INITIAL_OUTPUT_LOCATION_Y = 190f
+        const val OUTPUT_BLOCK_ID = "output-0"
         const val NODE_WIDTH = 230f
         const val WORLD_WIDTH_DP = 48000f
         const val WORLD_HEIGHT_DP = 48000f

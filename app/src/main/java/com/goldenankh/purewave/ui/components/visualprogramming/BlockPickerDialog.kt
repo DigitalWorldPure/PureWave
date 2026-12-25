@@ -39,7 +39,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,9 +46,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.goldenankh.domain.model.visualprogramming.factory.BlockCatalog
+import com.goldenankh.domain.model.visualprogramming.factory.BlockCatalogImpl
 import com.goldenankh.domain.model.visualprogramming.factory.BlockFactory
 import com.goldenankh.purewave.R
 import com.goldenankh.purewave.tools.titleId
@@ -118,7 +116,7 @@ private fun BlockPickerDialogPreview() {
     PureWaveTheme {
         BlockPickerDialog(
             "",
-            BlockCatalog.addable.groupBy { it.definition.group.toString() },
+            BlockCatalogImpl().userBlocks.groupBy { it.definition.group.toString() },
             {},
             {},
             {}

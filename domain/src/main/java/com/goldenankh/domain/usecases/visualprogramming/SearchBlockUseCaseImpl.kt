@@ -24,17 +24,18 @@ THE SOFTWARE.
 
 package com.goldenankh.domain.usecases.visualprogramming
 
+import com.goldenankh.domain.model.visualprogramming.factory.BlockCatalog
 import com.goldenankh.domain.model.visualprogramming.provider.BlockNameProvider
 import com.goldenankh.domain.model.visualprogramming.provider.GroupNameProvider
-import com.goldenankh.domain.model.visualprogramming.factory.BlockCatalog.addable
 import com.goldenankh.domain.model.visualprogramming.factory.BlockFactory
 import javax.inject.Inject
 
 class SearchBlockUseCaseImpl @Inject constructor(
     private val groupNameProvider: GroupNameProvider,
-    private val blockNameProvider: BlockNameProvider
+    private val blockNameProvider: BlockNameProvider,
+    private val catalog: BlockCatalog
 ): SearchBlockUseCase {
-    override suspend fun search(query: String): Map<String, List<BlockFactory>> = addable
+    override suspend fun search(query: String): Map<String, List<BlockFactory>> = catalog.userBlocks
         .filter { query.isBlank() || blockNameProvider.getName(it.definition.type).contains(query, ignoreCase = true) || groupNameProvider.getName(it.definition.group).contains(query, ignoreCase = true) }
         .groupBy { groupNameProvider.getName(it.definition.group) }
 }

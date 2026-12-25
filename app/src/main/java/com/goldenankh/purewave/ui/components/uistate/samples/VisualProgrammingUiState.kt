@@ -26,13 +26,11 @@ package com.goldenankh.purewave.ui.components.uistate.samples
 
 import com.goldenankh.domain.model.visualprogramming.GraphBlock
 import com.goldenankh.domain.model.visualprogramming.GraphConnection
-import com.goldenankh.domain.model.visualprogramming.factory.BlockCatalog
+import com.goldenankh.domain.model.visualprogramming.factory.BlockCatalogImpl
 import com.goldenankh.domain.model.visualprogramming.factory.BlockFactory
 
 data class VisualProgrammingUiState(
-    val blocks: List<GraphBlock> = listOf(
-        BlockCatalog.initialOutput.create("output-0", 90f, 190f)
-    ),
+    val blocks: List<GraphBlock> = listOf(),
     val connections: List<GraphConnection> = emptyList(),
     val groups: Map<String, List<BlockFactory>> = mapOf()
 )
