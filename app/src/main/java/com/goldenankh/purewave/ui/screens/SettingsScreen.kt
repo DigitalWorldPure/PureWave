@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.goldenankh.purewave.ui.theme.PureWaveTheme
 
 @Composable
 fun SettingsScreen(
@@ -72,5 +73,7 @@ fun SettingsScreen(
 @Preview(showBackground = true)
 @Composable
 private fun SettingsScreenPreview() {
-    SettingsScreen()
+    PureWaveTheme {
+        SettingsScreen()
+    }
 }

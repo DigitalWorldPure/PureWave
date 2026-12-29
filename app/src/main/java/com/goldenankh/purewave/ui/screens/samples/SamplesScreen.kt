@@ -26,22 +26,24 @@ package com.goldenankh.purewave.ui.screens.samples
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.goldenankh.domain.model.common.RGBColor
+import com.goldenankh.domain.model.sample.Sample
+import com.goldenankh.domain.model.sample.SampleIcon
 import com.goldenankh.purewave.R
 import com.goldenankh.purewave.ui.components.list.CommonList
 import com.goldenankh.purewave.ui.components.list.CommonListItem
-import com.goldenankh.purewave.ui.components.uistate.samples.SamplesUiState
+import com.goldenankh.purewave.ui.uistate.samples.SamplesUiState
 import com.goldenankh.purewave.ui.screens.samples.preview.PreviewSamplesViewModel
 import com.goldenankh.purewave.ui.screens.samples.preview.SamplesUiPreviewParameterProvider
 import com.goldenankh.purewave.ui.theme.PureWaveTheme
 import com.goldenankh.purewave.viewmodel.samples.SamplesViewModel
 import com.goldenankh.purewave.viewmodel.samples.SamplesViewModelImpl
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 fun SamplesScreen(
@@ -50,8 +52,19 @@ fun SamplesScreen(
     onBackClick: () -> Unit,
     onSampleClick: (Long) -> Unit,
     onEditClick: (Long) -> Unit,
+    onDeleteClick: (Long, String) -> Unit,
     editMode: Boolean = true,
-    viewModel: SamplesViewModel = hiltViewModel<SamplesViewModelImpl>()
+    viewModel: SamplesViewModel = if (LocalInspectionMode.current) {
+        PreviewSamplesViewModel(
+            SamplesUiState(listOf(
+                Sample(0L, "Bass 1", SampleIcon.MUSIC, RGBColor(100,0,0), null, 100.0),
+                Sample(1L, "Guitar", SampleIcon.GUITAR, RGBColor(0,150,0), null, 500.0)
+            ))
+        )
+    }
+    else {
+        hiltViewModel<SamplesViewModelImpl>()
+    }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -74,7 +87,7 @@ fun SamplesScreen(
                 onEditClick(sample.id)
             },
             onDeleteClick = {
-                viewModel.delete(sample.id)
+                onDeleteClick(sample.id, sample.name)
             },
             editMode = editMode
         )
@@ -94,6 +107,27 @@ private fun SamplesScreenPreview(
             {},
             { _ -> },
             { _ -> },
+            { _, _ -> },
+            viewModel = PreviewSamplesViewModel(samplesUiState)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SamplesScreenSelectPreview(
+    @PreviewParameter(SamplesUiPreviewParameterProvider::class)
+    samplesUiState: SamplesUiState
+) {
+    PureWaveTheme {
+        SamplesScreen(
+            {},
+            {},
+            {},
+            { _ -> },
+            { _ -> },
+            { _, _ -> },
+            editMode = false,
             viewModel = PreviewSamplesViewModel(samplesUiState)
         )
     }

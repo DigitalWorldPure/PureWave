@@ -29,7 +29,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.goldenankh.domain.usecases.samples.DeleteSampleUseCase
 import com.goldenankh.domain.usecases.samples.ObserveSamplesUseCase
-import com.goldenankh.purewave.ui.components.uistate.samples.SamplesUiState
+import com.goldenankh.purewave.ui.uistate.samples.SamplesUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -41,7 +41,6 @@ import javax.inject.Inject
 @HiltViewModel
 class SamplesViewModelImpl @Inject constructor(
     observeSamples: ObserveSamplesUseCase,
-    private val deleteSample: DeleteSampleUseCase,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel(), SamplesViewModel {
 
@@ -67,9 +66,5 @@ class SamplesViewModelImpl @Inject constructor(
 
     override fun setSearchQuery(value: String) {
         savedStateHandle["searchQuery"] = value
-    }
-
-    override fun delete(id: Long) {
-        viewModelScope.launch { deleteSample(id) }
     }
 }

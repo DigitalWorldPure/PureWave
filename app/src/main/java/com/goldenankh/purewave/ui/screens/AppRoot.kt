@@ -24,48 +24,59 @@ THE SOFTWARE.
 
 package com.goldenankh.purewave.ui.screens
 
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import com.goldenankh.purewave.ui.routing.Routes.MAIN
-import com.goldenankh.purewave.ui.routing.Routes.SPLASH
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.goldenankh.purewave.ui.routing.AppRootRoute
+import com.goldenankh.purewave.ui.routing.AppRootRoute.*
+import com.goldenankh.purewave.ui.screens.splash.SplashScreen
+import com.goldenankh.purewave.ui.theme.PureWaveTheme
+import com.goldenankh.purewave.ui.tools.rememberTypedNavBackStack
+
 
 @Composable
 fun AppRoot(
     windowSizeClass: WindowSizeClass
 ) {
-    val navController = rememberNavController()
+    val backStack = rememberTypedNavBackStack<AppRootRoute>(SplashRoute)
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
+        entryProvider = entryProvider {
+            entry(SplashRoute) {
+                SplashScreen(
+                    onFinished = {
+                        backStack[backStack.lastIndex] = MainRoute
+                    },
+                    windowSizeClass
+                )
+            }
+            entry(MainRoute) {
+                MainScreen(
+                    windowSizeClass
+                )
+            }
+    })
+}
 
-    NavHost(
-        navController = navController,
-        startDestination = SPLASH,
-        modifier = Modifier.fillMaxSize()
-    ) {
-        composable(
-            route = SPLASH
-        ) {
-            SplashScreen(
-                onFinished = {
-                    navController.navigate(MAIN) {
-                        popUpTo(SPLASH) {
-                            inclusive = true
-                        }
-                        launchSingleTop = true
-                    }
-                },
-                windowSizeClass
-            )
-        }
-        composable(
-            route = MAIN
-        ) {
-            MainScreen(
-                windowSizeClass
-            )
-        }
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+@Preview
+@Composable
+fun AppRootPreview() {
+    PureWaveTheme {
+        AppRoot(
+            windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp))
+        )
     }
 }

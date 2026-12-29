@@ -38,17 +38,18 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
@@ -57,31 +58,45 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.dialog
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
 import com.goldenankh.domain.model.common.RGBColor
 import com.goldenankh.purewave.R
-import com.goldenankh.purewave.ui.components.colorpicker.ColorPickerDialog
 import com.goldenankh.purewave.ui.components.iconselector.IconSelector
-import com.goldenankh.purewave.ui.routing.Routes.EMPTY
+import com.goldenankh.purewave.ui.screens.samples.preview.SampleViewModelPreview
 import com.goldenankh.purewave.ui.theme.PureWaveTheme
 import com.goldenankh.purewave.viewmodel.samples.SampleViewModel
+import com.goldenankh.purewave.viewmodel.samples.SampleViewModelImpl
 
 @Composable
 fun SampleTabletScreen(
     sampleId: Long?,
     onBack: () -> Unit,
     onEditProgram: (Long?) -> Unit,
+    onEditColor: (RGBColor) -> Unit,
     windowSizeClass: WindowSizeClass,
-    viewModel: SampleViewModel = hiltViewModel(),
+    selectedColor: RGBColor?,
+    viewModel: SampleViewModel = if (LocalInspectionMode.current) {
+        SampleViewModelPreview(sampleId)
+    }
+    else {
+        hiltViewModel<SampleViewModelImpl, SampleViewModelImpl.Factory> { factory ->
+            factory.create(sampleId)
+        }
+    }
 ) {
-    val navController = rememberNavController()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val isSmallHeight by remember { derivedStateOf { windowSizeClass.heightSizeClass == WindowHeightSizeClass.Compact } }
     val isLargeHeight by remember { derivedStateOf { windowSizeClass.heightSizeClass == WindowHeightSizeClass.Expanded } }
+
+    LaunchedEffect(selectedColor) {
+        selectedColor?.let { viewModel.setColor(it) }
+    }
+
+    LaunchedEffect(state.saveCompleted) {
+        if (state.saveCompleted) {
+            viewModel.onSaveHandled()
+            onBack()
+        }
+    }
 
     ConstraintLayout(
         modifier = Modifier
@@ -180,7 +195,7 @@ fun SampleTabletScreen(
                 .height(48.dp)
                 .background(with(state.color) { Color(r, g, b) })
                 .clickable {
-                    navController.navigate(state.color)
+                    onEditColor(state.color)
                 }
                 .constrainAs(colorBox) {
                     start.linkTo(labelsEnd, margin = 8.dp)
@@ -267,47 +282,20 @@ fun SampleTabletScreen(
             Text(stringResource(R.string.save_action))
         }
     }
-
-    NavHost(
-        navController = navController,
-        startDestination = EMPTY,
-        modifier = Modifier.fillMaxSize()
-    ) {
-        composable(
-            route = EMPTY
-        ) {}
-        dialog<RGBColor> { backStackEntry ->
-            val initialColor = backStackEntry.toRoute<RGBColor>()
-            ColorPickerDialog(
-                initialColor = with(initialColor) { Color(r, g, b) },
-                windowSizeClass = windowSizeClass,
-                onDismiss = { navController.popBackStack() },
-                onColorSelected = {
-                    viewModel.setColor(
-                        RGBColor(
-                            (255 * it.red).toInt(),
-                            (255 * it.green).toInt(),
-                            (255 * it.blue).toInt()
-                        )
-                    )
-                }
-            )
-        }
-    }
-
-    if (state.saveCompleted) {
-        onBack()
-    }
 }
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview
 @Composable
 fun SampleTabletScreenPreview() {
-    SampleTabletScreen(
-        null,
-        {},
-        {},
-        WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp))
-    )
+    PureWaveTheme {
+        SampleTabletScreen(
+            null,
+            {},
+            {},
+            {},
+            WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp)),
+            selectedColor = null
+        )
+    }
 }

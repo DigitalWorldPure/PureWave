@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -74,9 +75,10 @@ import com.goldenankh.domain.helpers.DefaultValues
 import com.goldenankh.domain.model.AddSelection
 import com.goldenankh.domain.model.DragSession
 import com.goldenankh.domain.model.DropTarget
+import com.goldenankh.domain.model.TrackRow
 import com.goldenankh.domain.model.TracksData
 import com.goldenankh.domain.model.TracksItem
-import com.goldenankh.purewave.viewmodel.tracks.TracksListViewModel
+import com.goldenankh.purewave.viewmodel.tracks.TracksListViewModelImpl
 import com.goldenankh.purewave.ui.components.tracklist.blocks.Block
 import com.goldenankh.purewave.ui.components.tracklist.blocks.DraggingBlock
 import com.goldenankh.purewave.ui.components.tracklist.blocks.Gap
@@ -89,11 +91,13 @@ import com.goldenankh.purewave.ui.components.tracklist.lazy.pointerdetection.det
 import com.goldenankh.purewave.ui.components.tracklist.lazy.scrollstate.rememberLazyTracksState
 import com.goldenankh.purewave.ui.components.tracklist.playbackindicator.PlaybackIndicator
 import com.goldenankh.purewave.ui.components.tracklist.preview.TrackParametersPreviewProvider
+import com.goldenankh.purewave.ui.components.tracklist.preview.TracksListViewModelPreview
 import com.goldenankh.purewave.ui.components.tracklist.scale.PlaybackIndicatorScaleHitArea
 import com.goldenankh.purewave.ui.components.tracklist.scale.drawTracksScale
 import com.goldenankh.purewave.ui.components.tracklist.selection.drawSelectionArea
-import com.goldenankh.purewave.ui.components.uistate.selectedSample.SelectedSampleUiState
+import com.goldenankh.purewave.ui.uistate.selectedSample.SelectedSampleUiState
 import com.goldenankh.purewave.ui.theme.PureWaveTheme
+import com.goldenankh.purewave.viewmodel.tracks.TracksListViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -869,9 +873,15 @@ fun LazyTracks(
 // ===================================================
 
 @Composable
-fun LazyTracksDemo(onSelectSample: () -> Unit) {
-    val tracksViewModel = hiltViewModel<TracksListViewModel>()
-
+fun LazyTracksDemo(
+    onSelectSample: () -> Unit,
+    tracksViewModel: TracksListViewModel = if (LocalInspectionMode.current) {
+        TracksListViewModelPreview()
+    }
+    else {
+        hiltViewModel<TracksListViewModelImpl>()
+    }
+) {
     val tracksData = tracksViewModel.tracksDataState.collectAsState()
     val moveBlockDragSessionState = tracksViewModel.moveBlockDragSessionState.collectAsState()
     val moveBlockDropTargetState = tracksViewModel.moveBlockDropTargetState.collectAsState()
@@ -943,63 +953,12 @@ fun LazyTracksDemo(onSelectSample: () -> Unit) {
 @Composable
 private fun LazyTracksDemoPreview(
     @PreviewParameter(TrackParametersPreviewProvider::class)
-    tracksData: TracksData
+    tracks: List<TrackRow>
 ) {
     PureWaveTheme {
-        val moveBlockDragSession = remember { mutableStateOf<DragSession?>(null) }
-        val moveBlockDropTarget = remember { mutableStateOf<DropTarget?>(null) }
-        val addSelectionState = remember { mutableStateOf<AddSelection?>(null) }
-        val state = rememberLazyTracksState()
-
-        LazyTracks(
-            tracksData = tracksData,
-            selectedSample = null,
-            moveBlockDragSession = moveBlockDragSession,
-            moveBlockDropTarget = moveBlockDropTarget,
-            addSelectionState = addSelectionState,
-            addBlockAt = { _, _, _, _ -> },
-            addBlocksInSelection = {},
-            removeBlockAt = { _, _, _, _ -> },
-            moveBlock = { _, _, _, _, _, _ -> },
-            onStartDrag = { _, _, _, _ -> },
-            updateDragAndDropBlock = { _, _ -> },
-            updateDragSessionPosition = { _, _ -> },
-            onEndDragBlock = {},
-            startAddItemsBySelection = { _, _, _, _ -> },
-            updateAddSelectionArea = { _, _ -> },
-            updateAddSelectionCurrent = { _ -> },
-            clearAddSelection = {},
+        LazyTracksDemo(
             onSelectSample = {},
-            state = state,
-            rowHeight = 72.dp,
-            dpPerSecond = DefaultValues.DP_PER_SECOND.dp,
-            timeDivisionSeconds = 5,
-            timeScaleHeight = 56.dp,
-            trackWidth = 100.dp,
-            trackHeaderBackgroundColor = PureWaveTheme.additionalColors.trackHeaderBackgroundColor,
-            trackHeaderBorderColor = PureWaveTheme.additionalColors.trackHeaderBorderColor,
-            trackTextColor = PureWaveTheme.colorScheme.onSurface,
-            backgroundColor = PureWaveTheme.colorScheme.background,
-            dropIndicatorColor = PureWaveTheme.additionalColors.dropIndicatorColor,
-            dropIndicatorBorderColor = PureWaveTheme.additionalColors.dropIndicatorBorderColor,
-            separatorColor = PureWaveTheme.additionalColors.scaleBorderColor,
-            separatorWidth = 1.dp,
-            playbackIndicatorColor = PureWaveTheme.additionalColors.playbackIndicatorColor,
-            playbackDotColor = PureWaveTheme.additionalColors.playbackDotColor,
-            playbackSpeed = 300.dp,
-            autoScrollEdge = 72.dp,
-            autoScrollSpeed = 1000.dp,
-            content = { item ->
-                when (item) {
-                    is TracksItem.Block -> {
-                        Block(item)
-                    }
-
-                    is TracksItem.Gap -> {
-                        Gap()
-                    }
-                }
-            }
+            TracksListViewModelPreview(tracks)
         )
     }
 }

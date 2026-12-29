@@ -33,6 +33,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,44 +46,54 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.goldenankh.purewave.R
-import com.goldenankh.purewave.ui.routing.Routes
+import com.goldenankh.purewave.ui.components.drawer.preview.InfoViewModelPreview
+import com.goldenankh.purewave.ui.routing.MainRoute
+import com.goldenankh.purewave.ui.routing.MainRoute.*
 import com.goldenankh.purewave.ui.theme.PureWaveTheme
 import com.goldenankh.purewave.viewmodel.common.InfoViewModel
+import com.goldenankh.purewave.viewmodel.common.InfoViewModelImpl
 
 @Composable
 fun PureWaveDrawer(
-    selectedRoute: String?,
-    onNavigate: (String) -> Unit,
-    viewModel: InfoViewModel = hiltViewModel()
+    selectedRoute: Any?,
+    onNavigate: (MainRoute) -> Unit,
+    viewModel: InfoViewModel =
+        if (LocalInspectionMode.current) {
+            InfoViewModelPreview()
+        }
+        else {
+            hiltViewModel<InfoViewModelImpl>()
+        }
 ) {
     val info = viewModel.uiState.collectAsState()
 
     val menuItems = listOf(
         DrawerMenuItem(
-            route = Routes.TRACKS,
+            route = TracksRootRoute,
             title = R.string.menu_tracks,
             icon = R.drawable.ic_icon_tracks
         ),
         DrawerMenuItem(
-            route = Routes.SAMPLES,
+            route = SamplesRoute,
             title = R.string.menu_samples,
             icon = R.drawable.ic_icon_sample,
             badge = info.value.samplesCount.toString()
         ),
         DrawerMenuItem(
-            route = Routes.CURVES,
+            route = CurvesRoute,
             title = R.string.menu_curves,
             icon = R.drawable.ic_icon_curves,
             badge = info.value.curvesCount.toString()
         ),
         DrawerMenuItem(
-            route = Routes.SETTINGS,
+            route = SettingsRoute,
             title = R.string.menu_settings,
             icon = R.drawable.ic_icon_settings
         )
@@ -99,6 +111,7 @@ fun PureWaveDrawer(
         Column(
             modifier = Modifier
                 .fillMaxHeight()
+                .verticalScroll(rememberScrollState())
         ) {
 
             // =========================================================

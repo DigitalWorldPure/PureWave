@@ -24,6 +24,8 @@
     <string name="samples_header">@string/samples</string>
     <string name="curve_header">@string/curve</string>
     <string name="sample_header">@string/sample</string>
+    <string name="curve_placeholder">Выберите кривую для редактирования</string>
+    <string name="sample_placeholder">Выберите сэмпл для редактирования</string>
     <string name="icon_parameter">Иконка:</string>
     <string name="color_parameter">Цвет:</string>
     <string name="program_parameter">Программа:</string>

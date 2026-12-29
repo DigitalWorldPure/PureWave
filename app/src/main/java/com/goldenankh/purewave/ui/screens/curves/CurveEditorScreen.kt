@@ -33,6 +33,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import com.goldenankh.purewave.ui.theme.PureWaveTheme
 
 @Composable
 fun CurveEditorScreen(
@@ -59,5 +61,16 @@ fun CurveEditorScreen(
         TextButton(onClick = onBack) {
             Text("Назад")
         }
+    }
+}
+
+@Preview
+@Composable
+fun CurveEditorScreenPreview() {
+    PureWaveTheme {
+        CurveEditorScreen(
+            curveId = 1L,
+            onBack = {}
+        )
     }
 }

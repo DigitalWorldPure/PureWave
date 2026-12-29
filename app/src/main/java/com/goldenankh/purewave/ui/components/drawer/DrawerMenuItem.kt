@@ -26,9 +26,10 @@ package com.goldenankh.purewave.ui.components.drawer
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import com.goldenankh.purewave.ui.routing.MainRoute
 
 data class DrawerMenuItem(
-    val route: String,
+    val route: MainRoute,
     @StringRes val title: Int,
     @DrawableRes val icon: Int,
     val badge: String? = null

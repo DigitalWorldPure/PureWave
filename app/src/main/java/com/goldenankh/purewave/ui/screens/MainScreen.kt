@@ -24,403 +24,108 @@ THE SOFTWARE.
 
 package com.goldenankh.purewave.ui.screens
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import com.goldenankh.purewave.ui.components.drawer.PureWaveDrawer
-import com.goldenankh.purewave.ui.routing.Routes.CURVE
-import com.goldenankh.purewave.ui.routing.Routes.CURVES
-import com.goldenankh.purewave.ui.routing.Routes.CURVE_EDITOR
-import com.goldenankh.purewave.ui.routing.Routes.SAMPLE
-import com.goldenankh.purewave.ui.routing.Routes.SAMPLES
-import com.goldenankh.purewave.ui.routing.Routes.SAMPLE_EDIT_PROGRAM
-import com.goldenankh.purewave.ui.routing.Routes.SELECT_SAMPLES
-import com.goldenankh.purewave.ui.routing.Routes.SETTINGS
-import com.goldenankh.purewave.ui.routing.Routes.SPLASH
-import com.goldenankh.purewave.ui.routing.Routes.TRACKS
-import com.goldenankh.purewave.ui.screens.curves.CurveEditorScreen
-import com.goldenankh.purewave.ui.screens.curves.CurveScreen
-import com.goldenankh.purewave.ui.screens.curves.CurvesScreen
-import com.goldenankh.purewave.ui.screens.curves.CurvesTabletScreen
-import com.goldenankh.purewave.ui.screens.samples.SampleEditProgramScreen
-import com.goldenankh.purewave.ui.screens.samples.SampleScreen
-import com.goldenankh.purewave.ui.screens.samples.SamplesScreen
-import com.goldenankh.purewave.ui.screens.samples.SamplesTabletScreen
-import com.goldenankh.purewave.viewmodel.main.MainViewModel
-import com.goldenankh.purewave.viewmodel.main.MainViewModelImpl
+import com.goldenankh.purewave.ui.routing.MainRoute
+import com.goldenankh.purewave.ui.routing.MainRoute.*
+import com.goldenankh.purewave.ui.screens.curves.AdaptiveCurvesScreen
+import com.goldenankh.purewave.ui.screens.samples.AdaptiveSamplesScreen
+import com.goldenankh.purewave.ui.screens.tracks.TracksRootScreen
+import com.goldenankh.purewave.ui.theme.PureWaveTheme
+import com.goldenankh.purewave.ui.tools.rememberTypedNavBackStack
 import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen(
-    windowSizeClass: WindowSizeClass,
-    viewModel: MainViewModel = hiltViewModel<MainViewModelImpl>()
+    windowSizeClass: WindowSizeClass
 ) {
-    val navController = rememberNavController()
+    val backStack = rememberTypedNavBackStack<MainRoute>(TracksRootRoute)
+
+    val currentRoute = backStack.lastOrNull()
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
     val scope = rememberCoroutineScope()
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-
-    val isDrawerAvailable = currentRoute != SPLASH
 
     val isTablet by remember { derivedStateOf { windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact } }
 
-    val selectedSampleIdState = rememberSaveable { mutableStateOf<Long?>(null) }
-    val editSampleModeState = rememberSaveable { mutableStateOf(false) }
-
-    val selectedCurveIdState = rememberSaveable { mutableStateOf<Long?>(null) }
-    val editCurveModeState = rememberSaveable { mutableStateOf(false) }
-
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = isDrawerAvailable,
+        gesturesEnabled = true,
         drawerContent = {
-            if (isDrawerAvailable) {
-                PureWaveDrawer(
-                    selectedRoute = currentRoute,
-                    onNavigate = { route ->
-
-                        scope.launch {
-                            drawerState.close()
-                        }
-
-                        if (currentRoute != route) {
-                            navController.navigate(route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        }
+            PureWaveDrawer(
+                selectedRoute = currentRoute,
+                onNavigate = { route ->
+                    scope.launch {
+                        drawerState.close()
                     }
-                )
-            }
+
+                    backStack.add(route)
+                }
+            )
         }
     ) {
-        NavHost(
-            navController = navController,
-            startDestination = TRACKS,
-            modifier = Modifier.fillMaxSize()
-        ) {
-            val openMenuAction: () -> Unit = {
-                scope.launch {
-                    drawerState.open()
-                }
+        val openMenuAction: () -> Unit = {
+            scope.launch {
+                drawerState.open()
             }
+        }
+        NavDisplay(
+            backStack = backStack,
+            onBack = { backStack.removeLastOrNull() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator()
+            ),
+            entryProvider = entryProvider {
 
-            composable(TRACKS) {
-                TracksScreen(
-                    onSelectSample = {
-                        navController.navigate(SELECT_SAMPLES)
-                    },
+            entry<TracksRootRoute> {
+                TracksRootScreen(
                     onMenuClick = openMenuAction
                 )
             }
 
-            composable(SELECT_SAMPLES) {
-                SamplesScreen(
-                    onMenuClick = {},
-                    onAddClick = {},
-                    onSampleClick = { id ->
-                        viewModel.setSelectedSampleUseCase(id)
-                        navController.popBackStack()
-                    },
-                    onBackClick = {
-                        navController.popBackStack()
-                    },
-                    onEditClick = {},
-                    editMode = false
-                )
+            entry<CurvesRoute> {
+                AdaptiveCurvesScreen(isTablet, windowSizeClass, openMenuAction)
             }
 
-            composable(CURVES) {
-                if (isTablet) {
-                    CurvesTabletScreen(
-                        editMode = editCurveModeState,
-                        selectedId = selectedCurveIdState,
-                        onMenuClick = openMenuAction,
-                        windowSizeClass = windowSizeClass,
-                        onEditCurve = { id ->
-                            navController.navigate(
-                                "${CURVE_EDITOR}?id=$id"
-                            )
-                        }
-                    )
-                } else {
-                    CurvesScreen(
-                        onMenuClick = openMenuAction,
-                        onAddClick = {
-                            editCurveModeState.value = true
-                            navController.navigate("${CURVE}?id=-1")
-                        },
-                        onCurveClick = { id ->
-                            navController.navigate(
-                                "${CURVE_EDITOR}?id=$id"
-                            )
-                        },
-                        onEditClick = { id ->
-                            navController.navigate(
-                                "${CURVE}?id=$id"
-                            )
-                        }
-                    )
-                    if (editCurveModeState.value) {
-                        if (navController.currentDestination?.route != "${CURVE}?id={id}") {
-                            navController.navigate(
-                                "${CURVE}?id=${selectedCurveIdState.value}"
-                            )
-                        }
-                    }
-                }
+            entry<SamplesRoute> {
+                AdaptiveSamplesScreen(isTablet,  windowSizeClass, openMenuAction)
             }
 
-            composable(
-                route = "${CURVE}?id={id}",
-                arguments = listOf(
-                    navArgument("id") {
-                        type = NavType.LongType
-                        defaultValue = -1L
-                    }
-                )
-            ) { entry ->
-                val id = entry.arguments?.getLong("id") ?: -1L
-                if (isTablet) {
-                    CurvesTabletScreen(
-                        initiallyEditing = true,
-                        editMode = editCurveModeState,
-                        selectedId = selectedCurveIdState,
-                        onInitialDetailBack = { navController.popBackStack() },
-                        onMenuClick = openMenuAction,
-                        windowSizeClass = windowSizeClass,
-                        onEditCurve = { id ->
-                            editCurveModeState.value = true
-                            navController.navigate(
-                                "${CURVE_EDITOR}?id=$id"
-                            )
-                        },
-                    )
-                } else if (editCurveModeState.value) {
-                    CurveScreen(
-                        curveId = id.takeIf { it >= 0L },
-                        onBack = {
-                            editCurveModeState.value = false
-                            selectedCurveIdState.value = null
-                            navController.popBackStack()
-                        },
-                        onEditCurve = { id ->
-                            navController.navigate(
-                                "${CURVE_EDITOR}?id=$id"
-                            )
-                        }
-                    )
-                }
-                else {
-                    CurvesScreen(
-                        onMenuClick = openMenuAction,
-                        onAddClick = {
-                            editCurveModeState.value = true
-                            navController.navigate("${CURVE}?id=-1")
-                        },
-                        onCurveClick = { id ->
-                            navController.navigate(
-                                "${CURVE_EDITOR}?id=$id"
-                            )
-                        },
-                        onEditClick = { id ->
-                            navController.navigate(
-                                "${CURVE}?id=$id"
-                            )
-                        }
-                    )
-                }
-            }
-
-            composable(
-                route = "${CURVE_EDITOR}?id={id}",
-                arguments = listOf(
-                    navArgument("id") {
-                        type = NavType.LongType
-                        defaultValue = -1L
-                    }
-                )
-            ) { entry ->
-                if (isTablet) {
-                    CurvesTabletScreen(
-                        editMode = editCurveModeState,
-                        selectedId = selectedCurveIdState,
-                        onMenuClick = openMenuAction,
-                        windowSizeClass = windowSizeClass,
-                        onEditCurve = { id ->
-                            editCurveModeState.value = true
-                            navController.navigate(
-                                "${CURVE_EDITOR}?id=$id"
-                            )
-                        },
-                    )
-                } else {
-                    CurveEditorScreen(
-                        curveId = entry.arguments?.getLong("id"),
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-            }
-
-            composable(SAMPLES) {
-                if (isTablet) {
-                    SamplesTabletScreen(
-                        selectedId = selectedSampleIdState,
-                        editMode = editSampleModeState,
-                        onMenuClick = openMenuAction,
-                        windowSizeClass = windowSizeClass
-                    )
-                } else {
-                    SamplesScreen(
-                        onMenuClick = openMenuAction,
-                        onAddClick = {
-                            editSampleModeState.value = true
-                            navController.navigate(
-                                "${SAMPLE}?id=-1"
-                            )
-                        },
-                        onSampleClick = { id ->
-                            navController.navigate(
-                                "${SAMPLE}?id=$id"
-                            )
-                        },
-                        onBackClick = {},
-                        onEditClick = { id ->
-                            editSampleModeState.value = true
-                            navController.navigate(
-                                "${SAMPLE}?id=$id"
-                            )
-                        }
-                    )
-                    if (editSampleModeState.value) {
-                        if (navController.currentDestination?.route != "${SAMPLE}?id={id}") {
-                            navController.navigate(
-                                "${SAMPLE}?id=${selectedSampleIdState.value}"
-                            )
-                        }
-                    }
-                }
-            }
-
-            composable(
-                route = "${SAMPLE}?id={id}",
-                arguments = listOf(
-                    navArgument("id") {
-                        type = NavType.LongType
-                        defaultValue = -1L
-                    }
-                )
-            ) { entry ->
-                val id = entry.arguments?.getLong("id") ?: -1L
-                if (isTablet) {
-                    selectedSampleIdState.value = id.takeIf { it >= 0L }
-                    editSampleModeState.value = true
-                    SamplesTabletScreen(
-                        initiallyEditing = true,
-                        selectedId = selectedSampleIdState,
-                        editMode = editSampleModeState,
-                        onInitialDetailBack = { navController.popBackStack() },
-                        onMenuClick = openMenuAction,
-                        windowSizeClass = windowSizeClass
-                    )
-                } else if (editSampleModeState.value) {
-                    SampleScreen(
-                        sampleId = id.takeIf { it >= 0L },
-                        onBack = {
-                            editSampleModeState.value = false
-                            selectedSampleIdState.value = null
-                            navController.popBackStack()
-                        },
-                        onEditProgram = { sampleId ->
-                            navController.navigate(
-                                "${SAMPLE_EDIT_PROGRAM}?id=${sampleId ?: -1L}"
-                            )
-                        },
-                        windowSizeClass = windowSizeClass
-                    )
-                }
-                else {
-                    SamplesScreen(
-                        onMenuClick = openMenuAction,
-                        onAddClick = {
-                            editSampleModeState.value = true
-                            navController.navigate(
-                                "${SAMPLE}?id=-1"
-                            )
-                        },
-                        onBackClick = {},
-                        onSampleClick = { id ->
-                            navController.navigate(
-                                "${SAMPLE}?id=$id"
-                            )
-                        },
-                        onEditClick = { id ->
-                            editSampleModeState.value = true
-                            navController.navigate(
-                                "${SAMPLE}?id=$id"
-                            )
-                        }
-                    )
-                }
-            }
-
-            composable(
-                route = "${SAMPLE_EDIT_PROGRAM}?id={id}",
-                arguments = listOf(
-                    navArgument("id") {
-                        type = NavType.LongType
-                        defaultValue = -1L
-                    }
-                )
-            ) { entry ->
-                val id = entry.arguments?.getLong("id") ?: -1L
-                if (isTablet) {
-                    selectedSampleIdState.value = id.takeIf { it >= 0L }
-                    SamplesTabletScreen(
-                        selectedId = selectedSampleIdState,
-                        editMode = editSampleModeState,
-                        onMenuClick = openMenuAction,
-                        windowSizeClass = windowSizeClass
-                    )
-                } else {
-                    SampleEditProgramScreen(
-                        sampleId = id.takeIf { it >= 0L },
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-            }
-
-            composable(SETTINGS) {
+            entry<SettingsRoute> {
                 SettingsScreen(
                     onMenuClick = openMenuAction
                 )
             }
-        }
+        })
+    }
+}
+
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+@Preview
+@Composable
+fun MainScreenPreview() {
+    PureWaveTheme {
+        MainScreen(
+            windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp))
+        )
     }
 }

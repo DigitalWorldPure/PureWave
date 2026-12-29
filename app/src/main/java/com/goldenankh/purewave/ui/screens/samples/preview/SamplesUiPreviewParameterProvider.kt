@@ -4,7 +4,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.goldenankh.domain.model.common.RGBColor
 import com.goldenankh.domain.model.sample.Sample
 import com.goldenankh.domain.model.sample.SampleIcon
-import com.goldenankh.purewave.ui.components.uistate.samples.SamplesUiState
+import com.goldenankh.purewave.ui.uistate.samples.SamplesUiState
 
 
 class SamplesUiPreviewParameterProvider : PreviewParameterProvider<SamplesUiState> {

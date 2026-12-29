@@ -33,7 +33,7 @@ import com.goldenankh.domain.model.visualprogramming.PortDirection
 import com.goldenankh.domain.model.visualprogramming.factory.BlockCatalog
 import com.goldenankh.domain.model.visualprogramming.factory.BlockFactory
 import com.goldenankh.domain.usecases.visualprogramming.SearchBlockUseCase
-import com.goldenankh.purewave.ui.components.uistate.samples.VisualProgrammingUiState
+import com.goldenankh.purewave.ui.uistate.samples.VisualProgrammingUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -26,6 +26,7 @@ package com.goldenankh.purewave.ui.screens.curves
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -33,7 +34,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goldenankh.purewave.R
 import com.goldenankh.purewave.ui.components.list.CommonList
 import com.goldenankh.purewave.ui.components.list.CommonListItem
+import com.goldenankh.purewave.ui.screens.curves.preview.CurvesViewModelPreview
+import com.goldenankh.purewave.ui.theme.PureWaveTheme
 import com.goldenankh.purewave.viewmodel.curves.CurvesViewModel
+import com.goldenankh.purewave.viewmodel.curves.CurvesViewModelImpl
 
 @Composable
 fun CurvesScreen(
@@ -41,7 +45,13 @@ fun CurvesScreen(
     onAddClick: () -> Unit,
     onCurveClick: (Long) -> Unit,
     onEditClick: (Long) -> Unit,
-    viewModel: CurvesViewModel = hiltViewModel()
+    onDeleteClick: (Long, String) -> Unit,
+    viewModel: CurvesViewModel = if (LocalInspectionMode.current) {
+        CurvesViewModelPreview()
+    }
+    else {
+        hiltViewModel<CurvesViewModelImpl>()
+    }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -64,7 +74,7 @@ fun CurvesScreen(
                 onEditClick(curve.id)
             },
             onDeleteClick = {
-                viewModel.delete(curve.id)
+                onDeleteClick(curve.id, curve.name)
             }
         )
     }
@@ -73,10 +83,13 @@ fun CurvesScreen(
 @Preview(showBackground = true)
 @Composable
 private fun CurvesScreenPreview() {
-    CurvesScreen(
-        {},
-        {},
-        { _ -> },
-        { _ -> }
-    )
+    PureWaveTheme {
+        CurvesScreen(
+            {},
+            {},
+            {},
+            {},
+            { _, _ -> }
+        )
+    }
 }

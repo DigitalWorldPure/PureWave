@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
@@ -56,7 +57,8 @@ import androidx.compose.ui.unit.dp
 import com.goldenankh.domain.model.visualprogramming.PortAnchor
 import com.goldenankh.domain.model.visualprogramming.PortDirection
 import com.goldenankh.domain.model.visualprogramming.factory.BlockFactory
-import com.goldenankh.purewave.ui.components.uistate.samples.VisualProgrammingUiState
+import com.goldenankh.purewave.ui.components.visualprogramming.preview.VisualProgrammingViewModelPreview
+import com.goldenankh.purewave.ui.uistate.samples.VisualProgrammingUiState
 import com.goldenankh.purewave.ui.theme.PureWaveTheme
 import com.goldenankh.purewave.viewmodel.samples.VisualProgrammingViewModelImpl
 import kotlin.math.max
@@ -71,7 +73,12 @@ import kotlinx.coroutines.flow.StateFlow
 @Suppress("DEPRECATION")
 fun VisualProgrammingGraph(
     modifier: Modifier = Modifier,
-    viewModel: VisualProgrammingViewModel = hiltViewModel<VisualProgrammingViewModelImpl>()
+    viewModel: VisualProgrammingViewModel = if (LocalInspectionMode.current) {
+        VisualProgrammingViewModelPreview()
+    }
+    else {
+        hiltViewModel<VisualProgrammingViewModelImpl>()
+    }
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
@@ -446,44 +453,6 @@ fun edgeVelocity(position: Float, size: Int, density: Float): Float {
 @Composable
 private fun VisualProgrammingGraphPreview() {
     PureWaveTheme {
-        VisualProgrammingGraph(
-            viewModel = object : VisualProgrammingViewModel {
-                override val uiState: StateFlow<VisualProgrammingUiState>
-                    get() = MutableStateFlow(VisualProgrammingUiState())
-
-                override fun addBlock(
-                    factory: BlockFactory,
-                    position: Offset
-                ) {
-                }
-
-                override fun updateBlockValue(
-                    blockId: String,
-                    key: String,
-                    value: String
-                ) {
-                }
-
-                override fun removeBlock(blockId: String) {}
-
-                override fun moveBlockBy(
-                    blockId: String,
-                    delta: Offset
-                ) {
-                }
-
-                override fun connect(
-                    source: PortAnchor,
-                    target: PortAnchor
-                ) {
-                }
-
-                override fun removeInputConnection(blockId: String, portId: String) {}
-
-                override fun search(query: String) {}
-
-                override fun resetSearch() {}
-            }
-        )
+        VisualProgrammingGraph()
     }
 }

@@ -27,7 +27,7 @@ package com.goldenankh.purewave.viewmodel.samples
 import androidx.compose.ui.geometry.Offset
 import com.goldenankh.domain.model.visualprogramming.PortAnchor
 import com.goldenankh.domain.model.visualprogramming.factory.BlockFactory
-import com.goldenankh.purewave.ui.components.uistate.samples.VisualProgrammingUiState
+import com.goldenankh.purewave.ui.uistate.samples.VisualProgrammingUiState
 import kotlinx.coroutines.flow.StateFlow
 
 interface VisualProgrammingViewModel {

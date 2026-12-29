@@ -51,7 +51,7 @@ class BlockCatalogImpl @Inject constructor(): BlockCatalog {
         DefinitionFactory(BlockDefinition(BlockType.APPLY_KEYS, BlockGroup.WAVE_EFFECTS, inputs = listOf(input("wave", PortType.WAVE, WAVE), input("keys", PortType.KEYS, KEYS)), outputs = listOf(output("wave", PortType.WAVE, WAVE), output("duration", PortType.DURATION, FLOAT)))),
         DefinitionFactory(BlockDefinition(BlockType.FLOAT, BlockGroup.VALUES, outputs = listOf(output("value", PortType.FLOAT, FLOAT)), parameters = listOf(FloatComponent("float")))),
         DefinitionFactory(BlockDefinition(BlockType.PERCENT, BlockGroup.VALUES, outputs = listOf(output("value", PortType.PERCENT, PERCENT)), parameters = listOf(PercentComponent("percent")))),
-        DefinitionFactory(BlockDefinition(BlockType.DURATION, BlockGroup.VALUES, outputs = listOf(output("value", PortType.DURATION, DURATION)), parameters = listOf(DurationComponent("percent")))),
+        DefinitionFactory(BlockDefinition(BlockType.DURATION, BlockGroup.VALUES, outputs = listOf(output("value", PortType.DURATION, DURATION)), parameters = listOf(DurationComponent("duration")))),
         DefinitionFactory(BlockDefinition(BlockType.KEYS, BlockGroup.VALUES, outputs = listOf(output("value", PortType.KEYS, KEYS)), parameters = listOf(KeysComponent("Keys")))),
         DefinitionFactory(BlockDefinition(BlockType.CURVE, BlockGroup.VALUES, outputs = listOf(output("value", PortType.CURVE, CURVE)), parameters = listOf(CurveComponent("Curve")))),
         DefinitionFactory(BlockDefinition(BlockType.SPEED_BY_PERCENT, BlockGroup.WAVE_EFFECTS, inputs = listOf(input("wave", PortType.WAVE, WAVE), input("percent", PortType.PERCENT, PERCENT)), outputs = listOf(output("wave_out", PortType.WAVE, WAVE)))),

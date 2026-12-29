@@ -24,6 +24,8 @@
     <string name="samples_header">@string/samples</string>
     <string name="curve_header">@string/curve</string>
     <string name="sample_header">@string/sample</string>
+    <string name="curve_placeholder">Select a curve to edit</string>
+    <string name="sample_placeholder">Select a sample to edit</string>
     <string name="icon_parameter">Icon:</string>
     <string name="color_parameter">Color:</string>
     <string name="program_parameter">Program:</string>

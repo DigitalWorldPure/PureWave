@@ -41,26 +41,46 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goldenankh.purewave.R
 import com.goldenankh.purewave.ui.components.curves.curveviewer.CurveViewer
+import com.goldenankh.purewave.ui.screens.curves.preview.CurveViewModelPreview
+import com.goldenankh.purewave.ui.theme.PureWaveTheme
 import com.goldenankh.purewave.viewmodel.curves.CurveViewModel
+import com.goldenankh.purewave.viewmodel.curves.CurveViewModelImpl
 
 @Composable
 fun CurveScreen(
     curveId: Long?,
     onBack: () -> Unit,
     onEditCurve: (Long?) -> Unit,
-    viewModel: CurveViewModel = hiltViewModel()
+    viewModel: CurveViewModel = if (LocalInspectionMode.current) {
+        CurveViewModelPreview(curveId)
+    }
+    else {
+        hiltViewModel<CurveViewModelImpl, CurveViewModelImpl.Factory> { factory ->
+            factory.create(curveId)
+        }
+    }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.saveCompleted) {
+        if (state.saveCompleted) {
+            viewModel.onSaveHandled()
+            onBack()
+        }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize()
@@ -150,8 +170,16 @@ fun CurveScreen(
             Spacer(Modifier.height(16.dp))
         }
     }
+}
 
-    if(state.saveCompleted) {
-        onBack()
+@Preview
+@Composable
+fun CurveScreenPreview() {
+    PureWaveTheme {
+        CurveScreen(
+            curveId = 12L,
+            onBack = {},
+            onEditCurve = {}
+        )
     }
 }

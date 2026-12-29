@@ -29,7 +29,7 @@ import com.goldenankh.domain.model.TracksItem
 import com.goldenankh.domain.model.common.RGBColor
 
 // TODO: Need to replace the demo data with production data
-val TracksListViewModel.initialTracksData
+val TracksListViewModelImpl.initialTracksData
     get() = listOf(
         TrackRow(
             id = "row-0",
