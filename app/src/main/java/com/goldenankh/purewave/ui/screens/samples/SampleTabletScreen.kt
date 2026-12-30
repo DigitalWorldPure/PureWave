@@ -40,9 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -60,6 +58,8 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.window.core.layout.WindowSizeClass.Companion.HEIGHT_DP_EXPANDED_LOWER_BOUND
+import androidx.window.core.layout.WindowSizeClass.Companion.HEIGHT_DP_MEDIUM_LOWER_BOUND
 import com.goldenankh.domain.model.common.RGBColor
 import com.goldenankh.purewave.R
 import com.goldenankh.purewave.ui.components.iconselector.IconSelector
@@ -74,7 +74,6 @@ fun SampleTabletScreen(
     onBack: () -> Unit,
     onEditProgram: (Long?) -> Unit,
     onEditColor: (RGBColor) -> Unit,
-    windowSizeClass: WindowSizeClass,
     selectedColor: RGBColor?,
     viewModel: SampleViewModel = if (LocalInspectionMode.current) {
         SampleViewModelPreview(sampleId)
@@ -86,8 +85,10 @@ fun SampleTabletScreen(
     }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isSmallHeight by remember { derivedStateOf { windowSizeClass.heightSizeClass == WindowHeightSizeClass.Compact } }
-    val isLargeHeight by remember { derivedStateOf { windowSizeClass.heightSizeClass == WindowHeightSizeClass.Expanded } }
+    val adaptiveInfo = currentWindowAdaptiveInfoV2()
+    val windowSizeClass = adaptiveInfo.windowSizeClass
+    val isSmallHeight by remember { derivedStateOf { !windowSizeClass.isHeightAtLeastBreakpoint(HEIGHT_DP_MEDIUM_LOWER_BOUND) } }
+    val isLargeHeight by remember { derivedStateOf { windowSizeClass.isHeightAtLeastBreakpoint(HEIGHT_DP_EXPANDED_LOWER_BOUND) } }
 
     LaunchedEffect(selectedColor) {
         selectedColor?.let { viewModel.setColor(it) }
@@ -318,7 +319,6 @@ fun SampleTabletScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview
 @Composable
 fun SampleTabletScreenPreview() {
@@ -328,8 +328,7 @@ fun SampleTabletScreenPreview() {
             {},
             {},
             {},
-            WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp)),
-            selectedColor = null
+             selectedColor = null
         )
     }
 }

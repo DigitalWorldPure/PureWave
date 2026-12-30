@@ -42,10 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -54,18 +51,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.window.core.layout.WindowSizeClass.Companion.HEIGHT_DP_MEDIUM_LOWER_BOUND
 import com.goldenankh.purewave.R
 import com.goldenankh.purewave.ui.components.curves.curveviewer.CurveViewer
-import com.goldenankh.purewave.ui.components.list.CommonListToolbar
 import com.goldenankh.purewave.ui.screens.curves.preview.CurveViewModelPreview
 import com.goldenankh.purewave.ui.theme.PureWaveTheme
 import com.goldenankh.purewave.viewmodel.curves.CurveViewModel
@@ -74,7 +69,6 @@ import com.goldenankh.purewave.viewmodel.curves.CurveViewModelImpl
 @Composable
 fun CurveTabletScreen(
     curveId: Long?,
-    windowSizeClass: WindowSizeClass,
     onBack: () -> Unit,
     onEditCurve: (Long?) -> Unit,
     viewModel: CurveViewModel = if (LocalInspectionMode.current) {
@@ -86,7 +80,9 @@ fun CurveTabletScreen(
     }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isSmallHeight by remember { derivedStateOf { windowSizeClass.heightSizeClass == WindowHeightSizeClass.Compact } }
+    val adaptiveInfo = currentWindowAdaptiveInfoV2()
+    val windowSizeClass = adaptiveInfo.windowSizeClass
+    val isSmallHeight by remember { derivedStateOf { !windowSizeClass.isHeightAtLeastBreakpoint(HEIGHT_DP_MEDIUM_LOWER_BOUND) } }
 
     LaunchedEffect(state.saveCompleted) {
         if (state.saveCompleted) {
@@ -195,14 +191,12 @@ fun CurveTabletScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview
 @Composable
 fun CurveTabletScreenPreview() {
     PureWaveTheme {
         CurveTabletScreen(
             curveId = 12L,
-            windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp)),
             onBack = {},
             onEditCurve = {}
         )

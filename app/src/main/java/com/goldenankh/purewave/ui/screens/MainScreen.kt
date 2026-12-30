@@ -27,17 +27,9 @@ package com.goldenankh.purewave.ui.screens
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -53,9 +45,7 @@ import com.goldenankh.purewave.ui.tools.rememberTypedNavBackStack
 import kotlinx.coroutines.launch
 
 @Composable
-fun MainScreen(
-    windowSizeClass: WindowSizeClass
-) {
+fun MainScreen() {
     val backStack = rememberTypedNavBackStack<MainRoute>(TracksRootRoute)
 
     val currentRoute = backStack.lastOrNull()
@@ -63,8 +53,6 @@ fun MainScreen(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
     val scope = rememberCoroutineScope()
-
-    val isTablet by remember { derivedStateOf { windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact } }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -103,11 +91,11 @@ fun MainScreen(
             }
 
             entry<CurvesRoute> {
-                AdaptiveCurvesScreen(isTablet, windowSizeClass, openMenuAction)
+                AdaptiveCurvesScreen(openMenuAction)
             }
 
             entry<SamplesRoute> {
-                AdaptiveSamplesScreen(isTablet,  windowSizeClass, openMenuAction)
+                AdaptiveSamplesScreen(openMenuAction)
             }
 
             entry<SettingsRoute> {
@@ -119,13 +107,10 @@ fun MainScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview
 @Composable
 fun MainScreenPreview() {
     PureWaveTheme {
-        MainScreen(
-            windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp))
-        )
+        MainScreen()
     }
 }

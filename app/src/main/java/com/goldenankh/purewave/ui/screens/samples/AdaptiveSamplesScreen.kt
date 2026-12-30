@@ -31,13 +31,14 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.PaneExpansionAnchor
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,7 +48,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -72,8 +72,6 @@ import com.goldenankh.purewave.viewmodel.samples.SamplesMainViewModelImpl
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun AdaptiveSamplesScreen(
-    isTablet: Boolean,
-    windowSizeClass: WindowSizeClass,
     openMenuAction: () -> Unit,
     viewModel: SamplesMainViewModel = if (LocalInspectionMode.current) {
         SamplesMainViewModelPreview()
@@ -87,7 +85,7 @@ fun AdaptiveSamplesScreen(
     val paneExpansionState = rememberPaneExpansionState(
         anchors = listOf(
             PaneExpansionAnchor.Offset.fromStart(280.dp), // Min list width
-            PaneExpansionAnchor.Proportion(0.5f),         // Center
+            PaneExpansionAnchor.Proportion(0.5f), // Center
             PaneExpansionAnchor.Offset.fromEnd(320.dp)    // Min details width
         ),
         initialAnchoredIndex = 0 // Start from first anchor value (280.dp)
@@ -106,6 +104,9 @@ fun AdaptiveSamplesScreen(
             )
         }
     )
+
+    val directive = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
+    val isListDetailsTwoPaneMode by remember { derivedStateOf { directive.maxHorizontalPartitions > 1 } }
 
     var selectedColor by rememberRgbColor {
         mutableStateOf(null)
@@ -162,11 +163,11 @@ fun AdaptiveSamplesScreen(
                     )
                 }
                 entry<SampleRoute>(metadata = ListDetailSceneStrategy.detailPane()) { data ->
-                    if (isTablet) {
+
+                    if (isListDetailsTwoPaneMode) {
                         SampleTabletScreen(
                             sampleId = data.id,
                             selectedColor = selectedColor,
-                            windowSizeClass = windowSizeClass,
                             onBack = {
                                 backStack.removeLastOrNull()
                             },
@@ -219,7 +220,6 @@ fun AdaptiveSamplesScreen(
                 entry<SelectSampleColorRoute>(metadata = DialogSceneStrategy.dialog()) { data ->
                     ColorPickerDialog(
                         initialColor = with(data.initialColor) { Color(r, g, b) },
-                        windowSizeClass = windowSizeClass,
                         onDismiss = {
                             backStack.removeLastOrNull()
                         },
@@ -237,28 +237,22 @@ fun AdaptiveSamplesScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview
 @Composable
 fun AdaptiveSamplesScreenPreview() {
     PureWaveTheme {
         AdaptiveSamplesScreen(
-            isTablet = false,
-            windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp)),
-            openMenuAction = {}
+           openMenuAction = {}
         )
     }
 }
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview(device = "spec:width=512dp,height=1024dp,orientation=landscape")
 @Composable
 fun AdaptiveSamplesScreenTabletPreview() {
     PureWaveTheme {
         AdaptiveSamplesScreen(
-            isTablet = true,
-            windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp)),
-            openMenuAction = {}
+           openMenuAction = {}
         )
     }
 }

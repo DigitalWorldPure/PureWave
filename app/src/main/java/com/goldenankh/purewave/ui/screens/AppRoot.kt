@@ -24,12 +24,8 @@ THE SOFTWARE.
 
 package com.goldenankh.purewave.ui.screens
 
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -42,9 +38,7 @@ import com.goldenankh.purewave.ui.tools.rememberTypedNavBackStack
 
 
 @Composable
-fun AppRoot(
-    windowSizeClass: WindowSizeClass
-) {
+fun AppRoot() {
     val backStack = rememberTypedNavBackStack<AppRootRoute>(SplashRoute)
     NavDisplay(
         backStack = backStack,
@@ -58,25 +52,19 @@ fun AppRoot(
                 SplashScreen(
                     onFinished = {
                         backStack[backStack.lastIndex] = MainRoute
-                    },
-                    windowSizeClass
+                    }
                 )
             }
             entry(MainRoute) {
-                MainScreen(
-                    windowSizeClass
-                )
+                MainScreen()
             }
     })
 }
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview
 @Composable
 fun AppRootPreview() {
     PureWaveTheme {
-        AppRoot(
-            windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp))
-        )
+        AppRoot()
     }
 }

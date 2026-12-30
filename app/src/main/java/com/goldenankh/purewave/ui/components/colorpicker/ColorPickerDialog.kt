@@ -37,10 +37,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -54,16 +53,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass.Companion.HEIGHT_DP_MEDIUM_LOWER_BOUND
 import com.goldenankh.purewave.R
 
 @Composable
 fun ColorPickerDialog(
     initialColor: Color,
     onDismiss: () -> Unit,
-    onColorSelected: (Color) -> Unit,
-    windowSizeClass: WindowSizeClass
+    onColorSelected: (Color) -> Unit
 ) {
     val hsv = rememberSaveable(initialColor) {
         FloatArray(3).also {
@@ -74,6 +72,11 @@ fun ColorPickerDialog(
     var hue by rememberSaveable { mutableFloatStateOf(hsv[0]) }
     var saturation by rememberSaveable { mutableFloatStateOf(hsv[1]) }
     var value by rememberSaveable { mutableFloatStateOf(hsv[2]) }
+
+    val adaptiveInfo = currentWindowAdaptiveInfoV2()
+    val windowSizeClass = adaptiveInfo.windowSizeClass
+    val isSmallHeight by remember { derivedStateOf { !windowSizeClass.isHeightAtLeastBreakpoint(HEIGHT_DP_MEDIUM_LOWER_BOUND) } }
+
 
     val selectedColor = Color.hsv(
         hue = hue,
@@ -90,7 +93,7 @@ fun ColorPickerDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(
-                            if(windowSizeClass.heightSizeClass == WindowHeightSizeClass.Compact) {
+                            if(isSmallHeight) {
                                 60.dp
                             }
                             else {
@@ -237,14 +240,12 @@ private fun Color.toArgb(): Int =
         (blue * 255f).toInt().coerceIn(0, 255)
     )
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview
 @Composable
 fun ColorPickerDialogPreview() {
     ColorPickerDialog(
         initialColor = Color.Red,
         onDismiss = {},
-        onColorSelected = { _ -> },
-        WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp))
+        onColorSelected = { _ -> }
     )
 }

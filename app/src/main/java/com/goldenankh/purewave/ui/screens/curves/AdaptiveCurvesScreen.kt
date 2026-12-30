@@ -32,22 +32,23 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.PaneExpansionAnchor
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -66,8 +67,6 @@ import com.goldenankh.purewave.viewmodel.curves.CurvesMainViewModelImpl
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun AdaptiveCurvesScreen(
-    isTablet: Boolean,
-    windowSizeClass: WindowSizeClass,
     openMenuAction: () -> Unit,
     viewModel: CurvesMainViewModel = if (LocalInspectionMode.current) {
         CurvesMainViewModelPreview()
@@ -100,6 +99,9 @@ fun AdaptiveCurvesScreen(
             )
         }
     )
+
+    val directive = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
+    val isListDetailsTwoPaneMode by remember { derivedStateOf { directive.maxHorizontalPartitions > 1 } }
 
     fun closeEditCurve() {
         backStack.removeAll { it is CurveRoute || it is CurveEditorRoute }
@@ -149,10 +151,9 @@ fun AdaptiveCurvesScreen(
                     )
                 }
                 entry<CurveRoute>(metadata = ListDetailSceneStrategy.detailPane()) { data ->
-                    if (isTablet) {
+                    if (isListDetailsTwoPaneMode) {
                         CurveTabletScreen(
                             curveId = data.id,
-                            windowSizeClass = windowSizeClass,
                             onBack = {
                                 backStack.removeLastOrNull()
                             },
@@ -199,27 +200,21 @@ fun AdaptiveCurvesScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview
 @Composable
 fun AdaptiveCurvesScreenPreview() {
     PureWaveTheme {
         AdaptiveCurvesScreen(
-            isTablet = false,
-            windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp)),
             openMenuAction = {}
         )
     }
 }
 
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview(device = "spec:width=512dp,height=1024dp,orientation=landscape")
 @Composable
 fun AdaptiveCurvesScreenTabletPreview() {
     PureWaveTheme {
         AdaptiveCurvesScreen(
-            isTablet = true,
-            windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp)),
             openMenuAction = {}
         )
     }
