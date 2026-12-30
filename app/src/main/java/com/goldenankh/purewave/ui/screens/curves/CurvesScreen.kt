@@ -25,8 +25,12 @@ THE SOFTWARE.
 package com.goldenankh.purewave.ui.screens.curves
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -54,6 +58,15 @@ fun CurvesScreen(
     }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val configuration = LocalConfiguration.current
+
+    LaunchedEffect(configuration.orientation) {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+    }
 
     CommonList(
         title = stringResource(R.string.curves_header),

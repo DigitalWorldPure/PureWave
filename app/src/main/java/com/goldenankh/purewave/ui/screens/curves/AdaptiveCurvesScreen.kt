@@ -24,8 +24,16 @@ THE SOFTWARE.
 
 package com.goldenankh.purewave.ui.screens.curves
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.Surface
+import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.PaneExpansionAnchor
+import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
@@ -70,93 +78,125 @@ fun AdaptiveCurvesScreen(
 ) {
     val backStack = rememberTypedNavBackStack<AdaptiveCurvesRoute>(CurvesRoute)
     val dialogStrategy = remember { DialogSceneStrategy<Any>() }
-    val listDetailStrategy = rememberListDetailSceneStrategy<Any>()
-
-    NavDisplay(
-        backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
+    val paneExpansionState = rememberPaneExpansionState(
+        anchors = listOf(
+            PaneExpansionAnchor.Offset.fromStart(280.dp), // Min list width
+            PaneExpansionAnchor.Proportion(0.5f),         // Center
+            PaneExpansionAnchor.Offset.fromEnd(320.dp)    // Min details width
         ),
-        sceneStrategies = listOf(dialogStrategy, listDetailStrategy),
-        entryProvider = entryProvider {
-            entry<CurvesRoute>(
-                metadata = ListDetailSceneStrategy.listPane(
-                detailPlaceholder = {
-                    CommonPlaceholder(
-                        modifier = Modifier.fillMaxSize(),
-                        text = stringResource(R.string.curve_placeholder)
-                    )
-                }
-            )) {
-                CurvesScreen(
-                    onMenuClick = openMenuAction,
-                    onAddClick = {
-                        backStack.removeAll { it is CurveRoute || it is CurveEditorRoute }
-                        backStack.add(CurveRoute(null))
-                    },
-                    onCurveClick = { id ->
-                        backStack.removeAll { it is CurveRoute || it is CurveEditorRoute }
-                        backStack.add(CurveRoute(id))
-                    },
-                    onEditClick = { id ->
-                        backStack.removeAll { it is CurveRoute || it is CurveEditorRoute }
-                        backStack.add(CurveRoute(id))
-                    },
-                    onDeleteClick = { id, name ->
-                        backStack.add(ConfirmRemoveRoute(id, name))
-                    }
-                )
-            }
-            entry<CurveRoute>(metadata = ListDetailSceneStrategy.detailPane()) { data ->
-                if (isTablet) {
-                    CurveTabletScreen(
-                        curveId = data.id,
-                        windowSizeClass = windowSizeClass,
-                        onBack = {
-                            backStack.removeLastOrNull()
+        initialAnchoredIndex = 0 // Start from first anchor value (280.dp)
+    )
+    val listDetailStrategy = rememberListDetailSceneStrategy<Any>(
+        paneExpansionState = paneExpansionState,
+        paneExpansionDragHandle = { state ->
+            val interactionSource = remember { MutableInteractionSource() }
+            VerticalDragHandle(
+                modifier = Modifier.paneExpansionDraggable(
+                    state = state,
+                    minTouchTargetSize = LocalMinimumInteractiveComponentSize.current,
+                    interactionSource = interactionSource
+                ),
+                interactionSource = interactionSource
+            )
+        }
+    )
+
+    fun closeEditCurve() {
+        backStack.removeAll { it is CurveRoute || it is CurveEditorRoute }
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = PureWaveTheme.colorScheme.tertiaryContainer) {
+
+        NavDisplay(
+            backStack = backStack,
+            onBack = { backStack.removeLastOrNull() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator()
+            ),
+            sceneStrategies = listOf(dialogStrategy, listDetailStrategy),
+            entryProvider = entryProvider {
+                entry<CurvesRoute>(
+                    metadata = ListDetailSceneStrategy.listPane(
+                        detailPlaceholder = {
+                            CommonPlaceholder(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(PureWaveTheme.colorScheme.background),
+                                text = stringResource(R.string.curve_placeholder)
+                            )
+                        }
+                    )) {
+                    CurvesScreen(
+                        onMenuClick = openMenuAction,
+                        onAddClick = {
+                            closeEditCurve()
+                            backStack.add(CurveRoute(null))
                         },
-                        onEditCurve = { id ->
-                            backStack.add(CurveEditorRoute(id))
+                        onCurveClick = { id ->
+                            closeEditCurve()
+                            backStack.add(CurveRoute(id))
+                        },
+                        onEditClick = { id ->
+                            closeEditCurve()
+                            backStack.add(CurveRoute(id))
+                        },
+                        onDeleteClick = { id, name ->
+                            backStack.add(ConfirmRemoveRoute(id, name))
                         }
                     )
-                } else {
-                    CurveScreen(
+                }
+                entry<CurveRoute>(metadata = ListDetailSceneStrategy.detailPane()) { data ->
+                    if (isTablet) {
+                        CurveTabletScreen(
+                            curveId = data.id,
+                            windowSizeClass = windowSizeClass,
+                            onBack = {
+                                backStack.removeLastOrNull()
+                            },
+                            onEditCurve = { id ->
+                                backStack.add(CurveEditorRoute(id))
+                            }
+                        )
+                    } else {
+                        CurveScreen(
+                            curveId = data.id,
+                            onBack = {
+                                backStack.removeLastOrNull()
+                            },
+                            onEditCurve = { id ->
+                                backStack.add(CurveEditorRoute(id))
+                            }
+                        )
+                    }
+                }
+                entry<CurveEditorRoute> { data ->
+                    CurveEditorScreen(
                         curveId = data.id,
                         onBack = {
                             backStack.removeLastOrNull()
-                        },
-                        onEditCurve = { id ->
-                            backStack.add(CurveEditorRoute(id))
                         }
                     )
                 }
-            }
-            entry<CurveEditorRoute>(metadata = ListDetailSceneStrategy.detailPane()) { data ->
-                CurveEditorScreen(
-                    curveId = data.id,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<ConfirmRemoveRoute>(metadata = DialogSceneStrategy.dialog()) { data ->
-                ConfirmDeleteDialog(
-                    title = data.name,
-                    onConfirm = {
-                        viewModel.delete(data.id)
-                        // If the curve you are deleting is currently being edited, close it
-                        backStack.removeIf { it is CurveRoute && it.id == data.id }
-                        // Close dialog
-                        backStack.removeLastOrNull()
-                    },
-                    onDismiss = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-        })
+                entry<ConfirmRemoveRoute>(metadata = DialogSceneStrategy.dialog()) { data ->
+                    ConfirmDeleteDialog(
+                        title = data.name,
+                        onConfirm = {
+                            viewModel.delete(data.id)
+                            // If the curve you are deleting is currently being edited, close it
+                            backStack.removeIf { it is CurveRoute && it.id == data.id }
+                            // Close dialog
+                            backStack.removeLastOrNull()
+                        },
+                        onDismiss = {
+                            backStack.removeLastOrNull()
+                        }
+                    )
+                }
+            })
+    }
 }
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)

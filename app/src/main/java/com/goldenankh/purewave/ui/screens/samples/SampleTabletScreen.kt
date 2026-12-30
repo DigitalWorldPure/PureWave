@@ -38,6 +38,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
@@ -51,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -98,188 +100,220 @@ fun SampleTabletScreen(
         }
     }
 
-    ConstraintLayout(
+    Scaffold(
         modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 32.dp)
-    ) {
-        val (title, nameField, iconLabel, iconSelector, colorLabel, colorBox,
-            programLabel, programButton, durationLabel, durationText, cancelButton,
-            saveButton) = createRefs()
-
-        // All left-side labels share one end barrier. Every control to their right
-        // starts 8 dp after the widest label, regardless of localized text length.
-        val labelsEnd = createEndBarrier(
-            iconLabel,
-            colorLabel,
-            programLabel,
-            durationLabel
-        )
-
-        Text(
-            text = stringResource(R.string.sample_header),
-            style = MaterialTheme.typography.displaySmall,
-            modifier = Modifier.constrainAs(title) {
-                top.linkTo(parent.top)
-                centerHorizontallyTo(parent)
-            }
-        )
-
-        OutlinedTextField(
-            value = state.name,
-            onValueChange = viewModel::setName,
-            placeholder = { Text(stringResource(R.string.name)) },
-            isError = state.nameError,
-            supportingText = {
-                if (state.nameError)
-                    Text(stringResource(R.string.error_name_not_specified))
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(32.dp),
-            modifier = Modifier.constrainAs(nameField) {
-                top.linkTo(title.bottom, margin = 28.dp)
-                start.linkTo(parent.start)
-                end.linkTo(parent.end)
-                width = Dimension.fillToConstraints
-            }
-        )
-
-        Text(
-            text = stringResource(R.string.icon_parameter),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.constrainAs(iconLabel) {
-                start.linkTo(parent.start)
-                top.linkTo(nameField.bottom, margin = 28.dp)
-                bottom.linkTo(iconSelector.bottom)
-            }
-        )
-
-        Box(
-            modifier = Modifier.constrainAs(iconSelector) {
-                start.linkTo(labelsEnd, margin = 8.dp)
-                end.linkTo(parent.end)
-                top.linkTo(nameField.bottom, margin = 28.dp)
-                width = Dimension.fillToConstraints
-            }
-        ) {
-            IconSelector(
-                modifier = if (isLargeHeight)
-                    Modifier.size(
-                        width = 320.dp,
-                        height = 245.dp
-                    )
-                else {
-                    Modifier.size(
-                        width = 200.dp,
-                        height = 125.dp
-                    )
-                },
-                selectedIcon = state.icon,
-                onIconSelected = viewModel::setIcon
-            )
-        }
-
-        Text(
-            text = stringResource(R.string.color_parameter),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.constrainAs(colorLabel) {
-                start.linkTo(parent.start)
-                top.linkTo(iconSelector.bottom, margin = 24.dp)
-                bottom.linkTo(colorBox.bottom)
-            }
-        )
-
-        Box(
+            .fillMaxSize(),
+    ) { paddingValues ->
+        ConstraintLayout(
             modifier = Modifier
-                .height(48.dp)
-                .background(with(state.color) { Color(r, g, b) })
-                .clickable {
-                    onEditColor(state.color)
-                }
-                .constrainAs(colorBox) {
-                    start.linkTo(labelsEnd, margin = 8.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(paddingValues)
+                .padding(horizontal = 32.dp)
+        ) {
+            val (title, nameField, iconLabel, iconSelector, colorLabel, colorBox,
+                programLabel, programButton, durationLabel, durationText, cancelButton,
+                saveButton) = createRefs()
+
+            // All left-side labels share one end barrier. Every control to their right
+            // starts 8 dp after the widest label, regardless of localized text length.
+            val labelsEnd = createEndBarrier(
+                iconLabel,
+                colorLabel,
+                programLabel,
+                durationLabel
+            )
+
+            Text(
+                text = stringResource(R.string.sample_header),
+                style = MaterialTheme.typography.displaySmall,
+                modifier = Modifier.constrainAs(title) {
+                    top.linkTo(parent.top)
+                    centerHorizontallyTo(parent)
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            OutlinedTextField(
+                value = state.name,
+                onValueChange = viewModel::setName,
+                placeholder = { Text(stringResource(R.string.name)) },
+                isError = state.nameError,
+                supportingText = {
+                    if (state.nameError)
+                        Text(
+                            text = stringResource(R.string.error_name_not_specified),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(32.dp),
+                modifier = Modifier.constrainAs(nameField) {
+                    top.linkTo(title.bottom, margin = 28.dp)
+                    start.linkTo(parent.start)
                     end.linkTo(parent.end)
-                    top.linkTo(iconSelector.bottom, margin = 24.dp)
                     width = Dimension.fillToConstraints
                 }
-        )
+            )
 
-        Text(
-            text = stringResource(R.string.program_parameter),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.constrainAs(programLabel) {
-                start.linkTo(parent.start)
-                top.linkTo(colorBox.bottom, margin = 24.dp)
-                bottom.linkTo(programButton.bottom)
-            }
-        )
-
-        Button(
-            onClick = { onEditProgram(sampleId) },
-            modifier = Modifier.constrainAs(programButton) {
-                start.linkTo(labelsEnd, margin = 8.dp)
-                top.linkTo(colorBox.bottom, margin = 24.dp)
-            }
-        ) {
-            Text(stringResource(R.string.edit_action))
-        }
-
-        Text(
-            text = stringResource(R.string.duration_parameter),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.constrainAs(durationLabel) {
-                start.linkTo(parent.start)
-                top.linkTo(programButton.bottom, margin = 24.dp)
-                bottom.linkTo(durationText.bottom)
-            }
-        )
-
-        Text(
-            text = stringResource(R.string.duration_in_seconds, state.durationSeconds),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.constrainAs(durationText) {
-                start.linkTo(labelsEnd, margin = 8.dp)
-                top.linkTo(programButton.bottom, margin = 24.dp)
-            }
-        )
-
-        Button(
-            onClick = onBack,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFBD0010)),
-            modifier = Modifier.constrainAs(cancelButton) {
-                start.linkTo(parent.start)
-                end.linkTo(saveButton.start, margin = 12.dp)
-                if (isSmallHeight) {
-                    top.linkTo(durationLabel.bottom, margin = 24.dp)
+            Text(
+                text = stringResource(R.string.icon_parameter),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.constrainAs(iconLabel) {
+                    start.linkTo(parent.start)
+                    top.linkTo(nameField.bottom, margin = 28.dp)
+                    bottom.linkTo(iconSelector.bottom)
                 }
-                else {
-                    bottom.linkTo(parent.bottom)
-                }
-                width = Dimension.fillToConstraints
-            }
-        ) {
-            Text(stringResource(R.string.cancel_action))
-        }
+            )
 
-        Button(
-            onClick = viewModel::save,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = PureWaveTheme.colorScheme.primary
-            ),
-            modifier = Modifier.constrainAs(saveButton) {
-                start.linkTo(cancelButton.end, margin = 12.dp)
-                end.linkTo(parent.end)
-                if (isSmallHeight) {
-                    top.linkTo(durationLabel.bottom, margin = 24.dp)
+            Box(
+                modifier = Modifier.constrainAs(iconSelector) {
+                    start.linkTo(labelsEnd, margin = 8.dp)
+                    end.linkTo(parent.end)
+                    top.linkTo(nameField.bottom, margin = 28.dp)
+                    width = Dimension.fillToConstraints
                 }
-                else {
-                    bottom.linkTo(parent.bottom)
-                }
-                width = Dimension.fillToConstraints
+            ) {
+                IconSelector(
+                    modifier = if (isLargeHeight)
+                        Modifier.size(
+                            width = 320.dp,
+                            height = 245.dp
+                        )
+                    else {
+                        Modifier.size(
+                            width = 200.dp,
+                            height = 125.dp
+                        )
+                    },
+                    selectedIcon = state.icon,
+                    onIconSelected = viewModel::setIcon
+                )
             }
-        ) {
-            Text(stringResource(R.string.save_action))
+
+            Text(
+                text = stringResource(R.string.color_parameter),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.constrainAs(colorLabel) {
+                    start.linkTo(parent.start)
+                    top.linkTo(iconSelector.bottom, margin = 24.dp)
+                    bottom.linkTo(colorBox.bottom)
+                }
+            )
+
+            Box(
+                modifier = Modifier
+                    .height(48.dp)
+                    .background(with(state.color) { Color(r, g, b) })
+                    .clickable {
+                        onEditColor(state.color)
+                    }
+                    .constrainAs(colorBox) {
+                        start.linkTo(labelsEnd, margin = 8.dp)
+                        end.linkTo(parent.end)
+                        top.linkTo(iconSelector.bottom, margin = 24.dp)
+                        width = Dimension.fillToConstraints
+                    }
+            )
+
+            Text(
+                text = stringResource(R.string.program_parameter),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.constrainAs(programLabel) {
+                    start.linkTo(parent.start)
+                    top.linkTo(colorBox.bottom, margin = 24.dp)
+                    bottom.linkTo(programButton.bottom)
+                }
+            )
+
+            Button(
+                onClick = { onEditProgram(sampleId) },
+                modifier = Modifier.constrainAs(programButton) {
+                    start.linkTo(labelsEnd, margin = 8.dp)
+                    top.linkTo(colorBox.bottom, margin = 24.dp)
+                }
+            ) {
+                Text(
+                    text = stringResource(R.string.edit_action),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.duration_parameter),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.constrainAs(durationLabel) {
+                    start.linkTo(parent.start)
+                    top.linkTo(programButton.bottom, margin = 24.dp)
+                    bottom.linkTo(durationText.bottom)
+                }
+            )
+
+            Text(
+                text = stringResource(R.string.duration_in_seconds, state.durationSeconds),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.constrainAs(durationText) {
+                    start.linkTo(labelsEnd, margin = 8.dp)
+                    top.linkTo(programButton.bottom, margin = 24.dp)
+                }
+            )
+
+            Button(
+                onClick = onBack,
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFBD0010)),
+                modifier = Modifier.constrainAs(cancelButton) {
+                    start.linkTo(parent.start)
+                    end.linkTo(saveButton.start, margin = 12.dp)
+                    if (isSmallHeight) {
+                        top.linkTo(durationLabel.bottom, margin = 24.dp)
+                    } else {
+                        bottom.linkTo(parent.bottom)
+                    }
+                    width = Dimension.fillToConstraints
+                }
+            ) {
+                Text(
+                    text = stringResource(R.string.cancel_action),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Button(
+                onClick = viewModel::save,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = PureWaveTheme.colorScheme.primary
+                ),
+                modifier = Modifier.constrainAs(saveButton) {
+                    start.linkTo(cancelButton.end, margin = 12.dp)
+                    end.linkTo(parent.end)
+                    if (isSmallHeight) {
+                        top.linkTo(durationLabel.bottom, margin = 24.dp)
+                    } else {
+                        bottom.linkTo(parent.bottom)
+                    }
+                    width = Dimension.fillToConstraints
+                }
+            ) {
+                Text(
+                    text = stringResource(R.string.save_action),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

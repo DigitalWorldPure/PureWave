@@ -24,7 +24,9 @@ THE SOFTWARE.
 
 package com.goldenankh.purewave.ui.screens.curves
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,7 +40,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
@@ -50,8 +54,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -59,7 +65,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goldenankh.purewave.R
 import com.goldenankh.purewave.ui.components.curves.curveviewer.CurveViewer
+import com.goldenankh.purewave.ui.components.list.CommonListToolbar
 import com.goldenankh.purewave.ui.screens.curves.preview.CurveViewModelPreview
+import com.goldenankh.purewave.ui.theme.PureWaveTheme
 import com.goldenankh.purewave.viewmodel.curves.CurveViewModel
 import com.goldenankh.purewave.viewmodel.curves.CurveViewModelImpl
 
@@ -71,8 +79,7 @@ fun CurveTabletScreen(
     onEditCurve: (Long?) -> Unit,
     viewModel: CurveViewModel = if (LocalInspectionMode.current) {
         CurveViewModelPreview(curveId)
-    }
-    else {
+    } else {
         hiltViewModel<CurveViewModelImpl, CurveViewModelImpl.Factory> { factory ->
             factory.create(curveId)
         }
@@ -88,94 +95,116 @@ fun CurveTabletScreen(
         }
     }
 
-    Column(
+    Scaffold(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp)
-    ) {
-        OutlinedTextField(
-            value = state.name,
-            onValueChange = viewModel::setName,
-            placeholder = {
-                Text(stringResource(R.string.name))
-            },
-            isError = state.nameError,
-            supportingText = {
-                if (state.nameError) {
-                    Text(stringResource(R.string.error_name_not_specified))
-                }
-            },
-            shape = RoundedCornerShape(32.dp),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically
+            .fillMaxSize(),
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PureWaveTheme.colorScheme.background)
+                .padding(paddingValues)
+                .padding(horizontal = 32.dp)
         ) {
-            Text(
-                text = stringResource(R.string.curve_parameter),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.width(140.dp)
+            Spacer(Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = state.name,
+                onValueChange = viewModel::setName,
+                placeholder = {
+                    Text(
+                        text = stringResource(R.string.name),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                isError = state.nameError,
+                supportingText = {
+                    if (state.nameError) {
+                        Text(stringResource(R.string.error_name_not_specified))
+                    }
+                },
+                shape = RoundedCornerShape(32.dp),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
             )
 
-            CurveViewer(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(
-                        if (isSmallHeight) {
-                            80.dp
-                        } else {
-                            245.dp
-                        }
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.curve_parameter),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.width(140.dp)
+                )
+
+                CurveViewer(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(
+                            if (isSmallHeight) {
+                                80.dp
+                            } else {
+                                150.dp
+                            }
+                        ),
+                    onEditCurve = {
+                        onEditCurve(curveId)
+                    }
+                )
+            }
+
+            Spacer(Modifier.weight(1f))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(32.dp)
+            ) {
+
+                Button(
+                    onClick = onBack,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFBD0010)
                     ),
-                onEditCurve = {
-                    onEditCurve(curveId)
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = stringResource(R.string.cancel_action),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-            )
-        }
 
-        Spacer(Modifier.weight(1f))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(32.dp)
-        ) {
-
-            Button(
-                onClick = onBack,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFBD0010)
-                ),
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(stringResource(R.string.cancel_action))
+                Button(
+                    onClick = viewModel::save,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF1111EE)
+                    ),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = stringResource(R.string.save_action),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
 
-            Button(
-                onClick = viewModel::save,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF1111EE)
-                ),
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(stringResource(R.string.save_action))
-            }
+            Spacer(Modifier.height(16.dp))
         }
-
-        Spacer(Modifier.height(16.dp))
     }
 }
+
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Preview
 @Composable
 fun CurveTabletScreenPreview() {
-    CurveTabletScreen(
-        curveId = 12L,
-        windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp)),
-        onBack = {},
-        onEditCurve = {}
-    )
+    PureWaveTheme {
+        CurveTabletScreen(
+            curveId = 12L,
+            windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(320.dp, 500.dp)),
+            onBack = {},
+            onEditCurve = {}
+        )
+    }
 }

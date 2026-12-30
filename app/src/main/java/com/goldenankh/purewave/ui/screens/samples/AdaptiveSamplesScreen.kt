@@ -24,8 +24,15 @@ THE SOFTWARE.
 
 package com.goldenankh.purewave.ui.screens.samples
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.Surface
+import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.PaneExpansionAnchor
+import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
@@ -77,122 +84,157 @@ fun AdaptiveSamplesScreen(
 ) {
     val backStack = rememberTypedNavBackStack<AdaptiveSamplesRoute>(SamplesRoute)
     val dialogStrategy = remember { DialogSceneStrategy<Any>() }
-    val listDetailStrategy = rememberListDetailSceneStrategy<Any>()
+    val paneExpansionState = rememberPaneExpansionState(
+        anchors = listOf(
+            PaneExpansionAnchor.Offset.fromStart(280.dp), // Min list width
+            PaneExpansionAnchor.Proportion(0.5f),         // Center
+            PaneExpansionAnchor.Offset.fromEnd(320.dp)    // Min details width
+        ),
+        initialAnchoredIndex = 0 // Start from first anchor value (280.dp)
+    )
+    val listDetailStrategy = rememberListDetailSceneStrategy<Any>(
+        paneExpansionState = paneExpansionState,
+        paneExpansionDragHandle = { state ->
+            val interactionSource = remember { MutableInteractionSource() }
+            VerticalDragHandle(
+                modifier = Modifier.paneExpansionDraggable(
+                    state = state,
+                    minTouchTargetSize = LocalMinimumInteractiveComponentSize.current,
+                    interactionSource = interactionSource
+                ),
+                interactionSource = interactionSource
+            )
+        }
+    )
 
     var selectedColor by rememberRgbColor {
         mutableStateOf(null)
     }
 
-    NavDisplay(
-        backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
-        ),
-        sceneStrategies = listOf(dialogStrategy, listDetailStrategy),
-        entryProvider = entryProvider {
-            entry<SamplesRoute>(
-                metadata = ListDetailSceneStrategy.listPane(
-                    detailPlaceholder = {
-                        CommonPlaceholder(
-                            modifier = Modifier.fillMaxSize(),
-                            text = stringResource(R.string.sample_placeholder)
-                        )
-                    }
-                )) {
-                SamplesScreen(
-                    onMenuClick = openMenuAction,
-                    onAddClick = {
-                        selectedColor = null
-                        backStack.removeAll { it is SampleRoute || it is SampleEditProgramRoute }
-                        backStack.add(SampleRoute(null))
-                    },
-                    onSampleClick = { id ->
-                        selectedColor = null
-                        backStack.removeAll { it is SampleRoute || it is SampleEditProgramRoute }
-                        backStack.add(SampleRoute(id))
-                    },
-                    onBackClick = {},
-                    onEditClick = { id ->
-                        selectedColor = null
-                        backStack.removeAll { it is SampleRoute || it is SampleEditProgramRoute }
-                        backStack.add(SampleRoute(id))
-                    },
-                    onDeleteClick = { id, name ->
-                        backStack.add(ConfirmRemoveRoute(id, name))
-                    }
-                )
-            }
-            entry<SampleRoute>(metadata = ListDetailSceneStrategy.detailPane()) { data ->
-                if (isTablet) {
-                    SampleTabletScreen(
-                        sampleId = data.id,
-                        selectedColor = selectedColor,
-                        windowSizeClass = windowSizeClass,
-                        onBack = {
-                            backStack.removeLastOrNull()
+    fun closeEditSample() {
+        backStack.removeAll { it is SampleRoute || it is SampleEditProgramRoute }
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = PureWaveTheme.colorScheme.tertiaryContainer) {
+        NavDisplay(
+            backStack = backStack,
+            onBack = { backStack.removeLastOrNull() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator()
+            ),
+            sceneStrategies = listOf(dialogStrategy, listDetailStrategy),
+            entryProvider = entryProvider {
+                entry<SamplesRoute>(
+                    metadata = ListDetailSceneStrategy.listPane(
+                        detailPlaceholder = {
+                            CommonPlaceholder(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(PureWaveTheme.colorScheme.background),
+                                text = stringResource(R.string.sample_placeholder)
+                            )
+                        }
+                    )) {
+                    SamplesScreen(
+                        onMenuClick = openMenuAction,
+                        onAddClick = {
+                            selectedColor = null
+                            closeEditSample()
+                            backStack.add(SampleRoute(null))
                         },
-                        onEditProgram = { sampleId ->
-                            backStack.add(SampleEditProgramRoute(sampleId))
+                        onSampleClick = { id ->
+                            selectedColor = null
+                            closeEditSample()
+                            backStack.add(SampleRoute(id))
                         },
-                        onEditColor = { color ->
-                            backStack.add(SelectSampleColorRoute(color))
+                        onBackClick = {},
+                        onEditClick = { id ->
+                            selectedColor = null
+                            closeEditSample()
+                            backStack.add(SampleRoute(id))
+                        },
+                        onDeleteClick = { id, name ->
+                            backStack.add(ConfirmRemoveRoute(id, name))
                         }
                     )
-                } else {
-                    SampleScreen(
+                }
+                entry<SampleRoute>(metadata = ListDetailSceneStrategy.detailPane()) { data ->
+                    if (isTablet) {
+                        SampleTabletScreen(
+                            sampleId = data.id,
+                            selectedColor = selectedColor,
+                            windowSizeClass = windowSizeClass,
+                            onBack = {
+                                backStack.removeLastOrNull()
+                            },
+                            onEditProgram = { sampleId ->
+                                backStack.add(SampleEditProgramRoute(sampleId))
+                            },
+                            onEditColor = { color ->
+                                backStack.add(SelectSampleColorRoute(color))
+                            }
+                        )
+                    } else {
+                        SampleScreen(
+                            sampleId = data.id,
+                            selectedColor = selectedColor,
+                            onBack = {
+                                backStack.removeLastOrNull()
+                            },
+                            onEditProgram = { sampleId ->
+                                backStack.add(SampleEditProgramRoute(sampleId))
+                            },
+                            onEditColor = { color ->
+                                backStack.add(SelectSampleColorRoute(color))
+                            }
+                        )
+                    }
+                }
+                entry<SampleEditProgramRoute> { data ->
+                    SampleEditProgramScreen(
                         sampleId = data.id,
-                        selectedColor = selectedColor,
                         onBack = {
                             backStack.removeLastOrNull()
+                        }
+                    )
+                }
+                entry<ConfirmRemoveRoute>(metadata = DialogSceneStrategy.dialog()) { data ->
+                    ConfirmDeleteDialog(
+                        title = data.name,
+                        onConfirm = {
+                            viewModel.delete(data.id)
+                            // If the sample you are deleting is currently being edited, close it
+                            backStack.removeIf { it is SampleRoute && it.id == data.id }
+                            // Close dialog
+                            backStack.removeLastOrNull()
                         },
-                        onEditProgram = { sampleId ->
-                            backStack.add(SampleEditProgramRoute(sampleId))
+                        onDismiss = {
+                            backStack.removeLastOrNull()
+                        }
+                    )
+                }
+                entry<SelectSampleColorRoute>(metadata = DialogSceneStrategy.dialog()) { data ->
+                    ColorPickerDialog(
+                        initialColor = with(data.initialColor) { Color(r, g, b) },
+                        windowSizeClass = windowSizeClass,
+                        onDismiss = {
+                            backStack.removeLastOrNull()
                         },
-                        onEditColor = { color ->
-                            backStack.add(SelectSampleColorRoute(color))
+                        onColorSelected = {
+                            selectedColor = RGBColor(
+                                (255 * it.red).toInt(),
+                                (255 * it.green).toInt(),
+                                (255 * it.blue).toInt()
+                            )
                         }
                     )
                 }
             }
-            entry<SampleEditProgramRoute>(metadata = ListDetailSceneStrategy.detailPane()) { data ->
-                SampleEditProgramScreen(
-                    sampleId = data.id,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<ConfirmRemoveRoute>(metadata = DialogSceneStrategy.dialog()) { data ->
-                ConfirmDeleteDialog(
-                    title = data.name,
-                    onConfirm = {
-                        viewModel.delete(data.id)
-                        // If the sample you are deleting is currently being edited, close it
-                        backStack.removeIf { it is SampleRoute && it.id == data.id }
-                        // Close dialog
-                        backStack.removeLastOrNull()
-                    },
-                    onDismiss = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<SelectSampleColorRoute>(metadata = DialogSceneStrategy.dialog()) { data ->
-                ColorPickerDialog(
-                    initialColor = with(data.initialColor) { Color(r, g, b) },
-                    windowSizeClass = windowSizeClass,
-                    onDismiss = {
-                        backStack.removeLastOrNull()
-                    },
-                    onColorSelected = {
-                        selectedColor = RGBColor((255 * it.red).toInt(), (255 * it.green).toInt(), (255 * it.blue).toInt())
-                    }
-                )
-            }
-        }
-    )
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
